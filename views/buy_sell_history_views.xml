@@ -10,6 +10,8 @@
                     <field name="order_type"/>
                     <field name="shares"/>
                     <field name="price"/>
+                    <field name="fee" optional="show"/>
+                    <field name="savings_plan" optional="show"/>
                     <field name="remaining_shares"/>
                     <field name="realized_profit"/>
                 </list>

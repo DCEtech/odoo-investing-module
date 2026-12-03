@@ -10,10 +10,16 @@ class InvestingCompany(models.Model):
 
     name = fields.Char(string="Company Name", required=True)
     ticker = fields.Char(string="Ticker", required=True)
+    isin = fields.Char(
+        string="ISIN", index=True, copy=False,
+        help="International Securities Identification Number. Used to match broker imports.",
+    )
     sector = fields.Char(string="Sector")
     currency = fields.Char(string="Currency")
     current_price = fields.Float(string="Current Price")
     last_update = fields.Datetime(string="Last Update")
+
+    _isin_uniq = models.Constraint("UNIQUE (isin)", "Another asset already has this ISIN.")
 
     def action_sync_data(self):
         service = YFinanceService()
