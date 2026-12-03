@@ -1,6 +1,8 @@
 # Copyright 2026 Daniel Cejudo Echeverry
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 import logging
+from datetime import timedelta
+from pathlib import PurePath
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
@@ -17,6 +19,17 @@ LINE_STATUS = [
     ("imported", "Imported"),
     ("error", "Error"),
 ]
+# Same operation seen in a CSV and in a PDF: settlement and weekends can move
+# the booking date a few days away from the execution date.
+MATCH_WINDOW = timedelta(days=3)
+QTY_TOLERANCE = 1e-6
+AMOUNT_TOLERANCE = 0.05
+
+
+def match_key(isin: str, op_type: str) -> str:
+    return f"{isin}|{op_type}"
+
+
 # Same timestamp: buys before dividends before sells, so a sale can consume
 # a lot bought in the same second.
 OP_ORDER = {"buy": 0, "dividend": 1, "sell": 2}
@@ -40,8 +53,8 @@ class InvestingImportBatch(models.Model):
         readonly=True,
         copy=False,
     )
-    attachment_id = fields.Many2one(
-        "ir.attachment", string="Original File", readonly=True, ondelete="restrict"
+    attachment_ids = fields.Many2many(
+        "ir.attachment", string="Original Files", readonly=True,
     )
     create_missing_assets = fields.Boolean(
         default=True,
@@ -107,19 +120,48 @@ class InvestingImportBatch(models.Model):
     # ------------------------------------------------------------------
     # Business logic
     # ------------------------------------------------------------------
+    def _read_files(self) -> tuple[list, list[str], list[str]]:
+        """Parse every file. CSV first: it is the most reliable source, so when
+        a PDF repeats an operation the CSV version is the one kept."""
+        operations, errors, notes = [], [], []
+        files = self.attachment_ids.sorted(
+            key=lambda a: (PurePath(a.name or "").suffix.lower() != ".csv", a.name or "")
+        )
+        for attachment in files:
+            try:
+                result = get_parser(self.broker, attachment.name).parse(attachment.raw)
+            except ImportFormatError as error:
+                errors.append(f"{attachment.name}: {error}")
+                continue
+            operations += [(op, attachment) for op in result.operations]
+            if result.duplicated_in_file:
+                notes.append(self.env._(
+                    "%(file)s: %(count)s repeated rows skipped.",
+                    file=attachment.name, count=result.duplicated_in_file,
+                ))
+            for kind, count in sorted(result.ignored.items()):
+                notes.append(f"{attachment.name}: {kind} ×{count} " + self.env._("(cash, ignored)"))
+        return operations, errors, notes
+
+    @staticmethod
+    def _same_operation(op, date, quantity: float) -> bool:
+        if abs(op.date - date) > MATCH_WINDOW:
+            return False
+        if op.op_type == "dividend":
+            return abs(op.amount - quantity) <= AMOUNT_TOLERANCE
+        return abs(op.shares - quantity) <= QTY_TOLERANCE
+
     def _parse(self) -> None:
         self.ensure_one()
-        if not self.attachment_id:
+        if not self.attachment_ids:
             raise UserError(self.env._("The batch has no file."))
-        try:
-            result = get_parser(self.broker).parse(self.attachment_id.raw)
-        except ImportFormatError as error:
-            raise UserError(
-                self.env._("The file could not be read: %(error)s", error=error)
-            ) from error
+        operations, errors, notes = self._read_files()
+        if not operations and errors:
+            raise UserError("\n".join(errors))
 
-        operations = result.operations
-        ids = [op.external_id for op in operations]
+        ops = [op for op, _att in operations]
+        ids = [op.external_id for op in ops]
+        keys = list({match_key(op.isin, op.op_type) for op in ops})
         History = self.env["investing.buy.sell.history"]
         Dividend = self.env["investing.dividend"]
         already = set(
@@ -129,10 +171,17 @@ class InvestingImportBatch(models.Model):
             Dividend.search([("source", "=", self.broker), ("external_id", "in", ids)])
             .mapped("external_id")
         )
+        # Fingerprints of operations already in the database (any source).
+        known: dict[str, list] = {}
+        for record in History.search([("match_key", "in", keys)]):
+            known.setdefault(record.match_key, []).append((record.date, record.shares))
+        for record in Dividend.search([("match_key", "in", keys)]):
+            known.setdefault(record.match_key, []).append((record.date, record.gross_amount))
+
         assets = {
             asset.isin: asset
             for asset in self.env["investing.company"].search(
-                [("isin", "in", list({op.isin for op in operations}))]
+                [("isin", "in", list({op.isin for op in ops}))]
             )
         }
         # Latest registered sale per asset: importing anything older breaks FIFO,
@@ -148,18 +197,32 @@ class InvestingImportBatch(models.Model):
             )
         )
 
+        accepted: dict[str, list] = {}  # fingerprints accepted earlier in this batch
         vals_list = []
-        for op in operations:
+        for op, attachment in operations:
             asset = assets.get(op.isin)
+            key = match_key(op.isin, op.op_type)
             status, message = "new", op.message
             if op.op_type == "unsupported":
                 status = "unsupported"
             elif op.external_id in already:
                 status = "duplicate"
+            elif any(self._same_operation(op, d, q) for d, q in known.get(key, [])):
+                status = "duplicate"
+                message = self.env._("Same operation already registered from another source.")
+            elif any(
+                self._same_operation(op, d, q)
+                for d, q, att in accepted.get(key, []) if att != attachment
+            ):
+                status = "duplicate"
+                message = self.env._("Same operation in another file of this upload.")
             elif not asset and not self.create_missing_assets:
                 status, message = "unknown_asset", self.env._("No asset with this ISIN.")
             elif not asset:
-                message = self.env._("A new asset will be created.")
+                message = message or self.env._("A new asset will be created.")
+            if status == "new":
+                quantity = op.amount if op.op_type == "dividend" else op.shares
+                accepted.setdefault(key, []).append((op.date, quantity, attachment))
             fifo_warning = bool(
                 status == "new"
                 and op.op_type in ("buy", "sell")
@@ -174,6 +237,7 @@ class InvestingImportBatch(models.Model):
                 )
             vals_list.append({
                 "batch_id": self.id,
+                "attachment_id": attachment.id,
                 "external_id": op.external_id,
                 "date": op.date,
                 "op_type": op.op_type,
@@ -195,17 +259,14 @@ class InvestingImportBatch(models.Model):
         self.line_ids.unlink()
         self.env["investing.import.batch.line"].create(vals_list)
 
-        summary = [
-            self.env._("%(count)s operations read.", count=len(operations)),
-        ]
-        if result.duplicated_in_file:
-            summary.append(
-                self.env._("%(count)s repeated rows in the file were skipped.",
-                           count=result.duplicated_in_file)
-            )
-        if result.ignored:
-            summary.append(self.env._("Cash movements ignored (no security):"))
-            summary += [f"  · {kind}: {count}" for kind, count in sorted(result.ignored.items())]
+        summary = [self.env._(
+            "%(count)s operations read from %(files)s files.",
+            count=len(ops), files=len(self.attachment_ids),
+        )]
+        if errors:
+            summary.append(self.env._("Files that could not be read:"))
+            summary += [f"  ✗ {error}" for error in errors]
+        summary += notes
         self.write({"state": "preview", "summary": "\n".join(summary)})
 
 
@@ -217,6 +278,7 @@ class InvestingImportBatchLine(models.Model):
     batch_id = fields.Many2one(
         "investing.import.batch", required=True, ondelete="cascade", index=True
     )
+    attachment_id = fields.Many2one("ir.attachment", string="File", readonly=True)
     external_id = fields.Char(required=True)
     date = fields.Datetime(required=True)
     op_type = fields.Selection(
@@ -263,10 +325,14 @@ class InvestingImportBatchLine(models.Model):
     def _import_line(self) -> None:
         self.ensure_one()
         asset = self._get_or_create_asset()
+        is_pdf = (self.attachment_id.name or "").lower().endswith(".pdf")
         keys = {
             "source": self.batch_id.broker,
             "external_id": self.external_id,
             "import_batch_id": self.batch_id.id,
+            "match_key": match_key(self.isin, self.op_type),
+            # A per-operation PDF is the supporting document of that operation.
+            "document_id": self.attachment_id.id if is_pdf else False,
         }
         if self.op_type == "dividend":
             self.dividend_id = self.env["investing.dividend"].create({

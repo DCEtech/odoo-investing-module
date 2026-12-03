@@ -21,6 +21,14 @@ class BuySellHistory(models.Model):
     source = fields.Char(readonly=True, help="Origin of the record, e.g. 'trade_republic'.")
     external_id = fields.Char(readonly=True, index=True, help="Broker's booking id.")
     import_batch_id = fields.Many2one("investing.import.batch", readonly=True, ondelete="set null")
+    match_key = fields.Char(
+        readonly=True, index=True,
+        help="ISIN|type: finds the same operation coming from another source (CSV vs PDF).",
+    )
+    document_id = fields.Many2one(
+        "ir.attachment", string="Supporting Document", readonly=True, ondelete="set null",
+        help="Broker document (PDF) that proves this operation.",
+    )
 
     _source_external_uniq = models.Constraint(
         "UNIQUE (source, external_id)",

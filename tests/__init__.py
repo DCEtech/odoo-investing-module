@@ -1,3 +1,8 @@
-from . import test_fifo, test_tax_engine, test_tax_year
-from . import test_importer_parser
-from . import test_import_batch
+from . import (
+    test_fifo,
+    test_import_batch,
+    test_importer_parser,
+    test_importer_pdf,
+    test_tax_engine,
+    test_tax_year,
+)

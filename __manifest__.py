@@ -7,6 +7,7 @@
     'version': '19.0.1.2.0',
     'website': 'https://github.com/DCEtech/odoo-investing-module',
     'depends': ['base'],
+    # PDF import uses pypdf/PyPDF2, already a dependency of Odoo itself.
     'external_dependencies': {'python': ['yfinance']},
     'data': [
         "security/groups.xml", 

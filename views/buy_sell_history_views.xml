@@ -12,6 +12,7 @@
                     <field name="price"/>
                     <field name="fee" optional="show"/>
                     <field name="savings_plan" optional="show"/>
+                    <field name="document_id" optional="show"/>
                     <field name="remaining_shares"/>
                     <field name="realized_profit"/>
                 </list>
@@ -31,6 +32,10 @@
                             <field name="price"/>
                             <field name="remaining_shares"/>
                             <field name="realized_profit"/>
+                            <field name="fee"/>
+                            <field name="savings_plan"/>
+                            <field name="source"/>
+                            <field name="document_id"/>
                         </group>
                     </sheet>
                 </form>
