@@ -39,7 +39,19 @@ class TestTradeRepublicParser(BaseCase):
 
     def test_unsupported_rows_are_reported_not_dropped(self):
         self.assertEqual(self.ops["tx-0006"].op_type, "unsupported")  # split
-        self.assertEqual(self.ops["tx-0007"].op_type, "unsupported")  # crypto, no ISIN
+
+    def test_crypto_by_symbol(self):
+        op = self.ops["tx-0007"]
+        self.assertEqual(op.op_type, "buy")
+        self.assertEqual((op.isin, op.crypto_symbol), ("", "BTC"))
+
+    def test_crypto_by_trade_republic_pseudo_isin(self):
+        content = (
+            b"datetime,category,type,symbol,shares,amount,currency,transaction_id\n"
+            b"2025-07-01T10:00:00Z,TRADING,BUY,XF000BTC0017,0.001,-60,EUR,c1\n"
+        )
+        op = get_parser("trade_republic").parse(content).operations[0]
+        self.assertEqual((op.isin, op.crypto_symbol), ("", "BTC"))
 
     def test_cash_rows_ignored_and_duplicates_skipped(self):
         self.assertNotIn("tx-0001", self.ops)

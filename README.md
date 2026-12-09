@@ -51,6 +51,9 @@ Investing > Import > Import Statement. Upload one or more files at once:
 
 - **Trade Republic CSV** (Profile → Statements → Transaction export, any period).
   Preferred source: structured and reliable.
+- **Crypto** (Trade Republic crypto wallet): assets are matched by symbol (BTC, ETH...)
+  instead of ISIN, from the CSV (`BTC` or pseudo-ISIN `XF000BTC0017`) and from the PDF
+  ("Bitcoin (BTC)"). New crypto assets get the Yahoo ticker `<SYMBOL>-EUR`.
 - **Trade Republic PDF** per operation (buy, sale, savings plan, Saveback, dividend),
   in Spanish, German, English or Italian. Foreign-currency dividends are converted
   to EUR with the exchange rate printed on the document.
@@ -77,6 +80,9 @@ The estimate is indicative and is **not tax advice**:
 - The two-month rule is simplified (deferred loss proportional to homogeneous buys in the
   window; deferred losses are not re-integrated automatically) and it does not
   distinguish listed from unlisted securities.
+- The two-month rule (art. 33.5.f LIRPF) is applied to crypto too. Crypto are not
+  "valores", so the rule may not apply literally (the 33.5.e criterion is not settled):
+  review crypto losses with the `hacienda-inversiones` skill.
 - Supported regimes: resident in the common territory (IRPF) and non resident without
   permanent establishment (IRNR). Foral territories and companies are not supported.
 

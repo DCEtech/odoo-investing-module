@@ -23,7 +23,9 @@ from datetime import UTC, datetime
 from zoneinfo import ZoneInfo
 
 from .base import (
+    CRYPTO_SYMBOL_RE,
     ISIN_RE,
+    TR_CRYPTO_PSEUDO_ISIN_RE,
     BaseParser,
     ImportedOperation,
     ImportFormatError,
@@ -94,9 +96,16 @@ class TradeRepublicParser(BaseParser):
     def _parse_row(self, row: dict[str, str]) -> ImportedOperation | None:
         category = row["category"].upper()
         raw_type = row["type"].upper()
-        isin = row["symbol"].upper()
-        if not isin:
+        symbol = row["symbol"].upper()
+        if not symbol:
             return None  # pure cash movement (transfer, card, interest...)
+        # Crypto: plain symbol ("BTC") or TR pseudo-ISIN ("XF000BTC0017").
+        crypto = ""
+        if pseudo := TR_CRYPTO_PSEUDO_ISIN_RE.match(symbol):
+            crypto = pseudo.group(1)
+        elif not ISIN_RE.match(symbol) and CRYPTO_SYMBOL_RE.match(symbol):
+            crypto = symbol
+        isin = "" if crypto else symbol
 
         shares = parse_number(row["shares"])
         amount = parse_number(row["amount"])
@@ -104,6 +113,7 @@ class TradeRepublicParser(BaseParser):
             "external_id": row["transaction_id"],
             "date": _parse_datetime(row),
             "isin": isin,
+            "crypto_symbol": crypto,
             "name": row.get("name", ""),
             "currency": (row.get("currency") or "EUR").upper(),
             "fee": abs(parse_number(row.get("fee", ""))),
@@ -111,9 +121,9 @@ class TradeRepublicParser(BaseParser):
             "raw_type": f"{category}/{raw_type}",
         }
 
-        if not ISIN_RE.match(isin):
+        if not crypto and not ISIN_RE.match(isin):
             return ImportedOperation(
-                op_type="unsupported", message="Not an ISIN (crypto or other asset).", **common
+                op_type="unsupported", message="Unknown asset identifier.", **common
             )
 
         if category == "TRADING":

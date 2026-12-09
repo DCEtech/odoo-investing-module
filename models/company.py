@@ -14,12 +14,23 @@ class InvestingCompany(models.Model):
         string="ISIN", index=True, copy=False,
         help="International Securities Identification Number. Used to match broker imports.",
     )
+    asset_type = fields.Selection(
+        selection=[("security", "Security"), ("crypto", "Crypto")],
+        default="security", required=True,
+    )
+    crypto_symbol = fields.Char(
+        index=True, copy=False,
+        help="Crypto assets have no ISIN: broker imports match them by symbol (BTC, ETH...).",
+    )
     sector = fields.Char(string="Sector")
     currency = fields.Char(string="Currency")
     current_price = fields.Float(string="Current Price")
     last_update = fields.Datetime(string="Last Update")
 
     _isin_uniq = models.Constraint("UNIQUE (isin)", "Another asset already has this ISIN.")
+    _crypto_symbol_uniq = models.Constraint(
+        "UNIQUE (crypto_symbol)", "Another asset already has this crypto symbol."
+    )
 
     def action_sync_data(self):
         service = YFinanceService()

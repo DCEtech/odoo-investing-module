@@ -26,8 +26,13 @@ QTY_TOLERANCE = 1e-6
 AMOUNT_TOLERANCE = 0.05
 
 
-def match_key(isin: str, op_type: str) -> str:
-    return f"{isin}|{op_type}"
+def match_key(asset_key: str, op_type: str) -> str:
+    """asset_key: ISIN, or CRYPTO:<symbol> for crypto assets."""
+    return f"{asset_key}|{op_type}"
+
+
+def asset_key_of(asset) -> str:
+    return asset.isin or f"CRYPTO:{asset.crypto_symbol}"
 
 
 # Same timestamp: buys before dividends before sells, so a sale can consume
@@ -161,7 +166,7 @@ class InvestingImportBatch(models.Model):
 
         ops = [op for op, _att in operations]
         ids = [op.external_id for op in ops]
-        keys = list({match_key(op.isin, op.op_type) for op in ops})
+        keys = list({match_key(op.asset_key, op.op_type) for op in ops})
         History = self.env["investing.buy.sell.history"]
         Dividend = self.env["investing.dividend"]
         already = set(
@@ -178,10 +183,12 @@ class InvestingImportBatch(models.Model):
         for record in Dividend.search([("match_key", "in", keys)]):
             known.setdefault(record.match_key, []).append((record.date, record.gross_amount))
 
+        isins = list({op.isin for op in ops if op.isin})
+        symbols = list({op.crypto_symbol for op in ops if op.crypto_symbol})
         assets = {
-            asset.isin: asset
+            asset_key_of(asset): asset
             for asset in self.env["investing.company"].search(
-                [("isin", "in", list({op.isin for op in ops}))]
+                ["|", ("isin", "in", isins), ("crypto_symbol", "in", symbols)]
             )
         }
         # Latest registered sale per asset: importing anything older breaks FIFO,
@@ -200,8 +207,8 @@ class InvestingImportBatch(models.Model):
         accepted: dict[str, list] = {}  # fingerprints accepted earlier in this batch
         vals_list = []
         for op, attachment in operations:
-            asset = assets.get(op.isin)
-            key = match_key(op.isin, op.op_type)
+            asset = assets.get(op.asset_key)
+            key = match_key(op.asset_key, op.op_type)
             status, message = "new", op.message
             if op.op_type == "unsupported":
                 status = "unsupported"
@@ -217,7 +224,7 @@ class InvestingImportBatch(models.Model):
                 status = "duplicate"
                 message = self.env._("Same operation in another file of this upload.")
             elif not asset and not self.create_missing_assets:
-                status, message = "unknown_asset", self.env._("No asset with this ISIN.")
+                status, message = "unknown_asset", self.env._("No asset with this ISIN/symbol.")
             elif not asset:
                 message = message or self.env._("A new asset will be created.")
             if status == "new":
@@ -243,6 +250,7 @@ class InvestingImportBatch(models.Model):
                 "op_type": op.op_type,
                 "raw_type": op.raw_type,
                 "isin": op.isin,
+                "crypto_symbol": op.crypto_symbol,
                 "name": op.name,
                 "company_id": asset.id if asset else False,
                 "shares": op.shares,
@@ -292,6 +300,7 @@ class InvestingImportBatchLine(models.Model):
     )
     raw_type = fields.Char(string="Broker Type")
     isin = fields.Char(string="ISIN")
+    crypto_symbol = fields.Char()
     name = fields.Char(string="Security")
     company_id = fields.Many2one("investing.company", string="Asset")
     shares = fields.Float()
@@ -311,13 +320,23 @@ class InvestingImportBatchLine(models.Model):
         self.ensure_one()
         if self.company_id:
             return self.company_id
-        asset = self.env["investing.company"].search([("isin", "=", self.isin)], limit=1)
+        Asset = self.env["investing.company"]
+        if self.crypto_symbol:
+            asset = Asset.search([("crypto_symbol", "=", self.crypto_symbol)], limit=1)
+            vals = {
+                "asset_type": "crypto",
+                "crypto_symbol": self.crypto_symbol,
+                "ticker": f"{self.crypto_symbol}-EUR",  # Yahoo Finance crypto pair
+            }
+        else:
+            asset = Asset.search([("isin", "=", self.isin)], limit=1)
+            # Placeholder ticker: Yahoo tickers differ from ISINs, edit it to sync prices.
+            vals = {"isin": self.isin, "ticker": self.isin}
         if not asset:
-            asset = self.env["investing.company"].create({
-                "name": self.name or self.isin,
-                "ticker": self.isin,  # placeholder: Yahoo tickers differ from ISINs
-                "isin": self.isin,
+            asset = Asset.create({
+                "name": self.name or self.isin or self.crypto_symbol,
                 "currency": self.currency,
+                **vals,
             })
         self.company_id = asset
         return asset
@@ -330,7 +349,7 @@ class InvestingImportBatchLine(models.Model):
             "source": self.batch_id.broker,
             "external_id": self.external_id,
             "import_batch_id": self.batch_id.id,
-            "match_key": match_key(self.isin, self.op_type),
+            "match_key": match_key(self.isin or f"CRYPTO:{self.crypto_symbol}", self.op_type),
             # A per-operation PDF is the supporting document of that operation.
             "document_id": self.attachment_id.id if is_pdf else False,
         }
