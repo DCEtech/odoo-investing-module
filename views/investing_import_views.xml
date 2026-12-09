@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- Wizard: upload -->
+    <record id="investing_import_statement_wizard_view_form" model="ir.ui.view">
+        <field name="name">investing.import.statement.wizard.view.form</field>
+        <field name="model">investing.import.statement.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <p class="text-muted">
+                    Upload the CSV transaction export (Profile → Statements → Transaction export,
+                    any period) and/or the PDF of each operation. Operations repeated between
+                    files are detected. Nothing is recorded until you confirm the preview.
+                </p>
+                <group>
+                    <field name="broker" />
+                    <field name="attachment_ids" widget="many2many_binary" />
+                    <field name="create_missing_assets" />
+                </group>
+                <footer>
+                    <button name="action_preview" type="object" string="Preview" class="btn-primary" />
+                    <button string="Cancel" special="cancel" />
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="investing_import_statement_wizard_action" model="ir.actions.act_window">
+        <field name="name">Import Statement</field>
+        <field name="res_model">investing.import.statement.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- Batch -->
+    <record id="investing_import_batch_view_list" model="ir.ui.view">
+        <field name="name">investing.import.batch.view.list</field>
+        <field name="model">investing.import.batch</field>
+        <field name="arch" type="xml">
+            <list create="false" decoration-muted="state == 'done'">
+                <field name="create_date" string="Uploaded" />
+                <field name="name" />
+                <field name="broker" />
+                <field name="count_imported" />
+                <field name="count_error" />
+                <field name="state" widget="badge" />
+            </list>
+        </field>
+    </record>
+
+    <record id="investing_import_batch_view_form" model="ir.ui.view">
+        <field name="name">investing.import.batch.view.form</field>
+        <field name="model">investing.import.batch</field>
+        <field name="arch" type="xml">
+            <form create="false">
+                <header>
+                    <button
+                        name="action_import"
+                        type="object"
+                        string="Import"
+                        class="btn-primary"
+                        invisible="state != 'preview' or count_new == 0"
+                        confirm="Operations will be recorded in the portfolio and the FIFO history. Continue?"
+                    />
+                    <button
+                        name="action_preview"
+                        type="object"
+                        string="Refresh Preview"
+                        invisible="state == 'done'"
+                    />
+                    <field name="state" widget="statusbar" />
+                </header>
+                <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="not has_fifo_warning">
+                        Some operations are older than sales already registered. The module does
+                        not recompute past FIFO sales yet: import statements in chronological order.
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" /></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="broker" />
+                            <field name="attachment_ids" widget="many2many_binary" />
+                            <field name="create_missing_assets" readonly="state == 'done'" />
+                        </group>
+                        <group>
+                            <field name="count_new" />
+                            <field name="count_duplicate" />
+                            <field name="count_unknown_asset" />
+                            <field name="count_unsupported" />
+                            <field name="count_imported" />
+                            <field name="count_error" />
+                            <field name="has_fifo_warning" invisible="1" />
+                        </group>
+                    </group>
+                    <field name="summary" nolabel="1" class="text-muted" />
+                    <field name="line_ids">
+                        <list
+                            decoration-success="status == 'imported'"
+                            decoration-muted="status in ('duplicate', 'unsupported')"
+                            decoration-danger="status in ('error', 'unknown_asset')"
+                            decoration-warning="fifo_warning"
+                        >
+                            <field name="date" />
+                            <field name="op_type" />
+                            <field name="savings_plan" optional="show" />
+                            <field name="isin" />
+                            <field name="name" />
+                            <field name="shares" />
+                            <field name="price" />
+                            <field name="amount" sum="Total" />
+                            <field name="fee" sum="Total" />
+                            <field name="tax" sum="Total" />
+                            <field name="currency" optional="hide" />
+                            <field name="raw_type" optional="hide" />
+                            <field name="attachment_id" optional="show" />
+                            <field name="status" widget="badge" />
+                            <field name="message" />
+                            <field name="fifo_warning" column_invisible="1" />
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="investing_import_batch_action" model="ir.actions.act_window">
+        <field name="name">Imported Statements</field>
+        <field name="res_model">investing.import.batch</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Import your broker statement</p>
+            <p>Use Investing > Import > Import Statement to upload a CSV.</p>
+        </field>
+    </record>
+
+    <!-- Dividends -->
+    <record id="investing_dividend_view_list" model="ir.ui.view">
+        <field name="name">investing.dividend.view.list</field>
+        <field name="model">investing.dividend</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="date" />
+                <field name="company_id" />
+                <field name="gross_amount" sum="Total" />
+                <field name="withholding_tax" sum="Total" />
+                <field name="net_amount" sum="Total" />
+                <field name="currency" optional="hide" />
+                <field name="source" optional="hide" />
+                <field name="document_id" optional="show" />
+            </list>
+        </field>
+    </record>
+
+    <record id="investing_dividend_view_search" model="ir.ui.view">
+        <field name="name">investing.dividend.view.search</field>
+        <field name="model">investing.dividend</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="company_id" />
+                <filter string="Date" name="date" date="date" />
+                <group>
+                    <filter string="Asset" name="group_asset" context="{'group_by': 'company_id'}" />
+                    <filter string="Year" name="group_year" context="{'group_by': 'date:year'}" />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="investing_dividend_action" model="ir.actions.act_window">
+        <field name="name">Dividends</field>
+        <field name="res_model">investing.dividend</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

@@ -33,7 +33,12 @@ models/
   buy_sell_history.py  investing.buy.sell.history (lotes de compra y ventas)
   tax_scale.py         investing.tax.scale(+.line)  escalas por régimen/año
   tax_year.py          investing.tax.year(+.line)   estimación fiscal anual
+  dividend.py          investing.dividend (bruto, retención, neto)
+  import_batch.py      investing.import.batch(+.line): ficheros, vista previa, importación
 services/
+  importers/           parsers PUROS por bróker y formato (registro en __init__.py)
+    trade_republic.py      CSV "Transaction export" (columnas por nombre)
+    trade_republic_pdf.py  PDF por operación (estructura, multi-idioma)
   tax_engine.py        aritmética fiscal PURA (sin Odoo) → testeable aislada
   yfinance_service.py  integración externa (import protegido)
 wizard/                venta desde la posición
@@ -54,12 +59,17 @@ tests/                 test_tax_engine, test_fifo, test_tax_year
    con su test unitario y después se conecta desde el modelo.
 4. Fechas: Odoo guarda `Datetime` en UTC; el ejercicio fiscal se corta en hora local
    (`_get_utc_bounds`). No compares años con `date.year` sobre el valor UTC.
-5. Toda cifra fiscal mostrada al usuario es **estimación orientativa**, nunca asesoramiento.
+5. **Importaciones idempotentes**: `(source, external_id)` único en historial y dividendos, y
+   huella `match_key` (ISIN|tipo) + cantidad/importe + fecha ±3 días entre fuentes (CSV vs PDF).
+   Nunca crear operaciones de bróker sin pasar por `investing.import.batch`.
+6. Comisiones: forman parte del coste de adquisición (compra) y restan del valor de transmisión
+   (venta), art. 35 LIRPF; ya entran en el `realized_profit` del FIFO.
+7. Toda cifra fiscal mostrada al usuario es **estimación orientativa**, nunca asesoramiento.
    Mantén los avisos de la vista.
 
 ### Limitaciones conocidas (documentadas a propósito, no "arreglarlas" sin plan)
 
-- No hay comisiones ni conversión a EUR por operación (aviso `has_foreign_currency`).
+- Compras/ventas en divisa extranjera no se convierten a EUR (los dividendos PDF sí).
 - Regla de los 2 meses simplificada: difiere la pérdida en proporción a las compras
   homogéneas en ±2 meses; no reintegra la pérdida diferida al vender esas acciones.
   No distingue cotizados (2 meses) de no cotizados (1 año).

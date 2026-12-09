@@ -8,7 +8,7 @@ QTY_DIGITS = 8
 class Portfolio(models.Model):
     _name = 'investing.portfolio'
     _description = 'Investing Portfolio'
-    
+
     company_id = fields.Many2one('investing.company', string='Company', required=True)
     date = fields.Datetime(string='date time', required=True)
     shares = fields.Float(string='Number of Shares')
@@ -16,46 +16,88 @@ class Portfolio(models.Model):
     current_value = fields.Float(string='Current Value', compute='_compute_current_value')
     profit_loss = fields.Float(string='Profit / Loss', compute='_compute_profit_loss')
     roi = fields.Float(string='ROI (%)', compute='_compute_roi', digits=(10, 2))
-    
+
     @api.model_create_multi
     def create(self, vals_list):
-        result = self.env['investing.portfolio']
-        for vals in vals_list: 
+        """Creating a position means buying: every vals records a FIFO buy lot.
 
-            new_buy = self.env['investing.buy.sell.history']
-    
-            new_buy.create([{
-                'company_id': vals.get('company_id'),
-                'date': vals.get('date'),
-                'order_type': 'buy',
-                'shares': vals.get('shares'),
-                'price': vals.get('purchase_price'),
-                'remaining_shares': vals.get('shares')
-            }])
-
-            existing = self.search([('company_id', '=', vals.get('company_id'))], limit=1)
-            if existing: 
-                new_shares = vals.get('shares', 0)
-                new_price = vals.get('purchase_price', 0)
-                total_shares = existing.shares + new_shares
-                avg_price = (
-                    (existing.shares * existing.purchase_price + new_shares * new_price) / total_shares
-                    if total_shares else 0
-                ) 
-                existing.write({'shares': total_shares, 'purchase_price': avg_price, 'date': vals.get('date')})
+        If the asset already has a position, the buy is merged into it (one
+        position per asset) instead of creating a second one.
+        """
+        result = self.browse()
+        to_create = []
+        for vals in vals_list:
+            if not self.env.context.get("investing_skip_buy_lot"):
+                self._create_buy_lot(
+                    vals.get("company_id"), vals.get("date"),
+                    vals.get("shares", 0.0), vals.get("purchase_price", 0.0),
+                )
+            existing = self.search([("company_id", "=", vals.get("company_id"))], limit=1)
+            if existing:
+                existing._merge_buy(vals.get("shares", 0.0), vals.get("purchase_price", 0.0),
+                                    vals.get("date"))
                 result |= existing
-            else: 
-                result |= super().create([vals])
-        
-        return result
+            else:
+                to_create.append(vals)
+        return result | super().create(to_create)
 
-    def sell(self, shares: float, price: float, date) -> float:
+    @api.model
+    def _register_buy(
+        self, company, date, shares: float, price: float, fee: float = 0.0,
+        extra_vals: dict | None = None,
+    ) -> "Portfolio":
+        """Record a buy with its fee and origin keys, then update the position.
+
+        Entry point for broker imports, which need to store more data on the
+        lot (fee, source, external_id...) than the position form provides.
+        """
+        self._create_buy_lot(company.id, date, shares, price, fee, extra_vals)
+        return self.with_context(investing_skip_buy_lot=True).create([{
+            "company_id": company.id,
+            "date": date,
+            "shares": shares,
+            "purchase_price": price,
+        }])
+
+    @api.model
+    def _create_buy_lot(
+        self, company_id: int, date, shares: float, price: float, fee: float = 0.0,
+        extra_vals: dict | None = None,
+    ) -> None:
+        self.env["investing.buy.sell.history"].create([{
+            "company_id": company_id,
+            "date": date,
+            "order_type": "buy",
+            "shares": shares,
+            "price": price,
+            "fee": fee,
+            "remaining_shares": shares,
+            **(extra_vals or {}),
+        }])
+
+    def _merge_buy(self, shares: float, price: float, date) -> None:
+        """Weighted average of the existing position and the new buy."""
+        self.ensure_one()
+        total_shares = self.shares + shares
+        avg_price = (
+            (self.shares * self.purchase_price + shares * price) / total_shares
+            if total_shares else 0.0
+        )
+        self.write({"shares": total_shares, "purchase_price": avg_price, "date": date})
+
+    def sell(
+        self, shares: float, price: float, date, fee: float = 0.0,
+        extra_vals: dict | None = None,
+    ) -> float:
         """Sell ``shares`` consuming buy lots in FIFO order (art. 37.2 LIRPF).
 
         Only lots acquired on or before ``date`` can be consumed, and the
         sale is rejected if it exceeds the shares held at that date.
 
-        :return: realized profit of the sale.
+        Fees count for the tax result (art. 35 LIRPF): the consumed part of
+        each lot's buy fee raises the cost, and the sale fee lowers the proceeds.
+
+        :return: realized profit of the sale, net of fees.
         """
         self.ensure_one()
         if float_compare(shares, 0.0, precision_digits=QTY_DIGITS) <= 0:
@@ -91,6 +133,8 @@ class Portfolio(models.Model):
                 break
             consumed = min(lot.remaining_shares, pending)
             profit += (price - lot.price) * consumed
+            if lot.fee and lot.shares:
+                profit -= lot.fee * consumed / lot.shares  # proportional buy fee
             remaining = lot.remaining_shares - consumed
             # Avoid "ghost" lots of 1e-15 shares caused by float arithmetic.
             lot.remaining_shares = (
@@ -98,6 +142,7 @@ class Portfolio(models.Model):
             )
             pending -= consumed
 
+        profit -= fee
         History.create(
             [
                 {
@@ -106,7 +151,9 @@ class Portfolio(models.Model):
                     "order_type": "sell",
                     "shares": shares,
                     "price": price,
+                    "fee": fee,
                     "realized_profit": profit,
+                    **(extra_vals or {}),
                 }
             ]
         )
@@ -136,23 +183,22 @@ class Portfolio(models.Model):
             'res_model': 'investing.portfolio.sell.wizard',
             'view_mode': 'form',
             'target': 'new',
-            'context': {'default_portfolio_id': self.id} 
+            'context': {'default_portfolio_id': self.id}
         }
-         
+
     @api.depends('shares', 'company_id.current_price')
-    def _compute_current_value(self):    
+    def _compute_current_value(self):
         for record in self:
             record.current_value = record.shares * record.company_id.current_price
-    
+
     @api.depends('shares', 'current_value', 'purchase_price')
     def _compute_profit_loss(self):
-        for record in self: 
+        for record in self:
             record.profit_loss = record.current_value - (record.shares * record.purchase_price)
-    
+
     @api.depends('shares', 'profit_loss', 'purchase_price')
     def _compute_roi(self):
-        for record in self: 
+        for record in self:
             cost = record.shares * record.purchase_price
             record.roi = (record.profit_loss / cost) * 100 if cost else 0.0
 
-    

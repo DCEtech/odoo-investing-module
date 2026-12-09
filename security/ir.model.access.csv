@@ -16,3 +16,10 @@ access_tax_scale_user,access tax scale user,model_investing_tax_scale,investing.
 access_tax_scale_line_user,access tax scale line user,model_investing_tax_scale_line,investing.group_investing_user,1,0,0,0
 access_tax_year_user,access tax year user,model_investing_tax_year,investing.group_investing_user,1,0,0,0
 access_tax_year_line_user,access tax year line user,model_investing_tax_year_line,investing.group_investing_user,1,0,0,0
+access_dividend_manager,access dividend manager,model_investing_dividend,investing.group_investing_manager,1,1,1,1
+access_dividend_user,access dividend user,model_investing_dividend,investing.group_investing_user,1,0,0,0
+access_import_batch_manager,access import_batch manager,model_investing_import_batch,investing.group_investing_manager,1,1,1,1
+access_import_batch_user,access import_batch user,model_investing_import_batch,investing.group_investing_user,1,0,0,0
+access_import_batch_line_manager,access import_batch_line manager,model_investing_import_batch_line,investing.group_investing_manager,1,1,1,1
+access_import_batch_line_user,access import_batch_line user,model_investing_import_batch_line,investing.group_investing_user,1,0,0,0
+access_import_statement_wizard_manager,access import statement wizard manager,model_investing_import_statement_wizard,investing.group_investing_manager,1,1,1,1

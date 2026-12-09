@@ -45,6 +45,30 @@ pip install yfinance
 python odoo-bin -c odoo.conf --stop-after-init -d <your_db> --init investing
 ```
 
+## Importing broker statements
+
+Investing > Import > Import Statement. Upload one or more files at once:
+
+- **Trade Republic CSV** (Profile → Statements → Transaction export, any period).
+  Preferred source: structured and reliable.
+- **Trade Republic PDF** per operation (buy, sale, savings plan, Saveback, dividend),
+  in Spanish, German, English or Italian. Foreign-currency dividends are converted
+  to EUR with the exchange rate printed on the document.
+
+Nothing is written until you confirm the preview. Re-importing is safe:
+
+- the same broker booking (`transaction_id` / execution id) is never imported twice;
+- the same operation coming from a CSV **and** a PDF is detected by its fingerprint
+  (ISIN, type, quantity or amount, date ±3 days) and imported once (CSV wins);
+- each operation imported from a PDF keeps that PDF as its supporting document.
+
+Import statements in chronological order: past FIFO sales are not recomputed yet,
+and the preview warns about operations older than registered sales.
+
+Validated with synthetic files and public reference documents. **Pending: validate
+with anonymized real exports of this account** (CSV `type` values for savings plans,
+current PDF layout).
+
 ## Tax estimate limitations
 
 The estimate is indicative and is **not tax advice**:

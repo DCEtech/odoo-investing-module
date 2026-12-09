@@ -4,9 +4,10 @@
     'author': 'Daniel Cejudo Echeverry',
     'category': 'Finance',
     'license': 'LGPL-3',
-    'version': '19.0.1.1.0',
+    'version': '19.0.1.2.0',
     'website': 'https://github.com/DCEtech/odoo-investing-module',
     'depends': ['base'],
+    # PDF import uses pypdf/PyPDF2, already a dependency of Odoo itself.
     'external_dependencies': {'python': ['yfinance']},
     'data': [
         "security/groups.xml", 
@@ -18,6 +19,7 @@
         "views/price_history_views.xml",
         "views/buy_sell_history_views.xml",
         "views/investing_tax_year_views.xml",
+        "views/investing_import_views.xml",
         "views/menus.xml",
         "views/portfolio_sell_wizard.xml"
         ],
