@@ -31,8 +31,8 @@ class TestImportBatch(TransactionCase):
     def test_preview_writes_nothing(self):
         batch = self._preview()
         self.assertEqual(batch.state, "preview")
-        self.assertEqual(batch.count_new, 4)  # 2 buys, 1 dividend, 1 sell
-        self.assertEqual(batch.count_unsupported, 2)
+        self.assertEqual(batch.count_new, 5)  # 2 buys, 1 crypto buy, 1 dividend, 1 sell
+        self.assertEqual(batch.count_unsupported, 1)
         self.assertFalse(self.env["investing.buy.sell.history"].search([("source", "!=", False)]))
         self.assertTrue(batch.attachment_ids)
 
@@ -40,7 +40,7 @@ class TestImportBatch(TransactionCase):
         batch = self._preview()
         batch.action_import()
         self.assertEqual(batch.state, "done")
-        self.assertEqual(batch.count_imported, 4)
+        self.assertEqual(batch.count_imported, 5)
         self.assertEqual(batch.count_error, 0)
         apple = self.env["investing.company"].search([("isin", "=", "US0378331005")])
         self.assertEqual(apple.ticker, "US0378331005")
@@ -60,14 +60,14 @@ class TestImportBatch(TransactionCase):
         before = History.search_count([])
         second = self._preview()
         self.assertEqual(second.count_new, 0)
-        self.assertEqual(second.count_duplicate, 4)
+        self.assertEqual(second.count_duplicate, 5)
         with self.assertRaises(UserError):
             second.action_import()  # nothing to import -> button hidden; still guarded
         self.assertEqual(History.search_count([]), before)
 
     def test_unknown_asset_when_creation_disabled(self):
         batch = self._preview(create_missing_assets=False)
-        self.assertEqual(batch.count_unknown_asset, 4)
+        self.assertEqual(batch.count_unknown_asset, 5)
         self.assertEqual(batch.count_new, 0)
 
     def test_sell_without_position_is_an_error_not_a_crash(self):
@@ -93,7 +93,7 @@ class TestImportBatch(TransactionCase):
         ])
         pdf_line = batch.line_ids.filtered(lambda line: line.external_id == "pdf:b001-0001")
         self.assertEqual(pdf_line.status, "duplicate")  # CSV is read first and wins
-        self.assertEqual(batch.count_new, 4)
+        self.assertEqual(batch.count_new, 5)
 
     def test_pdf_after_csv_import_is_duplicate(self):
         self._preview().action_import()
@@ -128,9 +128,27 @@ class TestImportBatch(TransactionCase):
             ("export.csv", self.content),
             ("roto.pdf", b"%PDF-1.4 broken"),
         ])
-        self.assertEqual(batch.count_new, 4)
+        self.assertEqual(batch.count_new, 5)
         self.assertIn("roto.pdf", batch.summary)
 
     def test_fake_pdf_rejected(self):
         with self.assertRaises(UserError):
             self._preview(files=[("virus.pdf", b"MZ not a pdf")])
+
+    def test_crypto_asset_created_and_matched_between_csv_and_pdf(self):
+        batch = self._preview(files=[
+            ("export.csv", self.content),
+            ("bitcoin.pdf", pdf_samples.to_pdf(pdf_samples.CRYPTO_BUY_BTC)),
+        ])
+        pdf_line = batch.line_ids.filtered(lambda line: line.external_id == "pdf:c0c0-0005")
+        self.assertEqual(pdf_line.status, "duplicate")
+        batch.action_import()
+        btc = self.env["investing.company"].search([("crypto_symbol", "=", "BTC")])
+        self.assertEqual(btc.asset_type, "crypto")
+        self.assertEqual(btc.ticker, "BTC-EUR")
+        self.assertFalse(btc.isin)
+        # A later PDF of the same buy is recognized against the database too.
+        again = self._preview(files=[
+            ("bitcoin.pdf", pdf_samples.to_pdf(pdf_samples.CRYPTO_BUY_BTC)),
+        ])
+        self.assertEqual(again.line_ids.status, "duplicate")

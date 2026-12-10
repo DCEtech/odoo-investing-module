@@ -54,6 +54,8 @@ FOOTER_ID_RE = re.compile(r"/\s*(\d{6,})\s*/\s*([0-9a-f]{4}-[0-9a-f]{4})\s*$")
 BOOKING_DATE_RE = re.compile(rf"{DATE}\s+{NUM}\s+[A-Z]{{3}}$")
 HEADER_DATE_RE = re.compile(rf"(?:FECHA|DATUM|DATA|DATE)\s+{DATE}")
 TIME_RE = re.compile(r"(\d{1,2}:\d{2})")
+CRYPTO_MARKERS = ("CRIPTO", "KRYPTO", "CRYPTO")
+NAME_SYMBOL_RE = re.compile(r"^(?P<name>.*?)\s*\((?P<symbol>[A-Z0-9]{2,10})\)$")
 
 DIVIDEND_TITLES = {
     "DIVIDENDO", "DIVIDENDE", "DIVIDEND", "DISTRIBUCIÓN", "AUSSCHÜTTUNG", "DISTRIBUTION",
@@ -111,14 +113,24 @@ class TradeRepublicPdfParser(BaseParser):
 
     # ------------------------------------------------------------------
     def _parse_document(self, lines: list[str], text: str) -> ImportedOperation:
+        upper = text.upper()
         isin_index, isin = next(
             ((i, m.group(1)) for i, line in enumerate(lines) if (m := ISIN_RE.search(line))),
             (None, ""),
         )
-        if isin_index is None:
+        crypto_symbol = ""
+        if isin_index is not None:
+            position = self._find_position(lines, isin_index)
+            name = position["name"].strip()
+        elif any(marker in upper for marker in CRYPTO_MARKERS):
+            # Crypto has no ISIN: the asset is identified by "Bitcoin (BTC)".
+            position = self._find_position(lines, len(lines), window=len(lines))
+            named = NAME_SYMBOL_RE.match(position["name"].strip())
+            if not named:
+                raise ImportFormatError("Crypto document without a symbol such as (BTC).")
+            name, crypto_symbol = named["name"], named["symbol"]
+        else:
             raise ImportFormatError("No ISIN found in the document.")
-        position = self._find_position(lines, isin_index)
-        upper = text.upper()
 
         is_dividend = any(line.upper() in DIVIDEND_TITLES for line in lines)
         savings_plan = any(marker in upper for marker in SAVINGS_MARKERS)
@@ -167,7 +179,8 @@ class TradeRepublicPdfParser(BaseParser):
             date=self._operation_date(lines, summary, is_dividend),
             op_type=op_type,
             isin=isin,
-            name=position["name"].strip(),
+            crypto_symbol=crypto_symbol,
+            name=name,
             shares=0.0 if is_dividend else shares,
             price=0.0 if is_dividend else price,
             amount=gross,
@@ -180,10 +193,10 @@ class TradeRepublicPdfParser(BaseParser):
         )
 
     @staticmethod
-    def _find_position(lines: list[str], isin_index: int):
+    def _find_position(lines: list[str], isin_index: int, window: int = 4):
         # The position row sits just above the ISIN, sometimes with a second
-        # line of the security name in between.
-        for line in reversed(lines[max(0, isin_index - 4):isin_index]):
+        # line of the security name in between. Crypto: search the whole document.
+        for line in reversed(lines[max(0, isin_index - window):isin_index]):
             if match := POSITION_RE.match(line):
                 return match
         raise ImportFormatError("The position row (quantity, price, amount) was not found.")

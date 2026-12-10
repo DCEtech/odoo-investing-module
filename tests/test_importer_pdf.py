@@ -44,6 +44,18 @@ class TestTradeRepublicPdfParser(BaseCase):
         self.assertAlmostEqual(op.amount - op.tax, 6.8)  # = TOTAL of the document
         self.assertEqual(op.external_id, "pdf:87654321-d1d1-0004")
 
+    def test_crypto_buy_identified_by_symbol(self):
+        op = self._parse(pdf_samples.CRYPTO_BUY_BTC)
+        self.assertEqual(op.op_type, "buy")
+        self.assertEqual(op.isin, "")
+        self.assertEqual(op.crypto_symbol, "BTC")
+        self.assertEqual(op.asset_key, "CRYPTO:BTC")
+        self.assertEqual(op.name, "Bitcoin")
+        self.assertAlmostEqual(op.shares, 0.001)
+        self.assertAlmostEqual(op.price, 60000.0)  # "60.000,00": dot as thousands
+        self.assertAlmostEqual(op.fee, 1.0)
+        self.assertEqual(op.external_id, "pdf:c0c0-0005")
+
     def test_real_pdf_bytes(self):
         content = pdf_samples.to_pdf(pdf_samples.BUY_APPLE)
         op = get_parser("trade_republic", "compra.pdf").parse(content).operations[0]

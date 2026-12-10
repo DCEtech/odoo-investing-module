@@ -105,6 +105,7 @@
                             <field name="op_type" />
                             <field name="savings_plan" optional="show" />
                             <field name="isin" />
+                            <field name="crypto_symbol" optional="show" />
                             <field name="name" />
                             <field name="shares" />
                             <field name="price" />

@@ -20,6 +20,9 @@ from typing import Literal
 OperationType = Literal["buy", "sell", "dividend", "unsupported"]
 
 ISIN_RE = re.compile(r"^[A-Z]{2}[A-Z0-9]{9}[0-9]$")
+# Trade Republic identifies crypto with pseudo-ISINs such as XF000BTC0017.
+TR_CRYPTO_PSEUDO_ISIN_RE = re.compile(r"^XF000([A-Z0-9]{2,6}?)\d{4}$")
+CRYPTO_SYMBOL_RE = re.compile(r"^[A-Z0-9]{2,10}$")
 
 
 class ImportFormatError(ValueError):
@@ -34,6 +37,7 @@ class ImportedOperation:
     date: datetime  # naive UTC, as Odoo stores Datetime
     op_type: OperationType
     isin: str = ""
+    crypto_symbol: str = ""  # set instead of isin for crypto assets (e.g. "BTC")
     name: str = ""
     shares: float = 0.0
     price: float = 0.0
@@ -44,6 +48,11 @@ class ImportedOperation:
     savings_plan: bool = False
     raw_type: str = ""  # broker's own category/type, for the preview
     message: str = ""  # why it is unsupported, or a warning
+
+    @property
+    def asset_key(self) -> str:
+        """Identifier of the asset: its ISIN, or CRYPTO:<symbol>."""
+        return self.isin or f"CRYPTO:{self.crypto_symbol}"
 
 
 @dataclass

@@ -60,7 +60,7 @@ tests/                 test_tax_engine, test_fifo, test_tax_year
 4. Fechas: Odoo guarda `Datetime` en UTC; el ejercicio fiscal se corta en hora local
    (`_get_utc_bounds`). No compares años con `date.year` sobre el valor UTC.
 5. **Importaciones idempotentes**: `(source, external_id)` único en historial y dividendos, y
-   huella `match_key` (ISIN|tipo) + cantidad/importe + fecha ±3 días entre fuentes (CSV vs PDF).
+   huella `match_key` (ISIN o CRYPTO:<símbolo> | tipo) + cantidad/importe + fecha ±3 días entre fuentes (CSV vs PDF).
    Nunca crear operaciones de bróker sin pasar por `investing.import.batch`.
 6. Comisiones: forman parte del coste de adquisición (compra) y restan del valor de transmisión
    (venta), art. 35 LIRPF; ya entran en el `realized_profit` del FIFO.

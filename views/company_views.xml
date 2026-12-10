@@ -8,6 +8,7 @@
                     <field name="name"/>
                     <field name="ticker"/>
                             <field name="isin"/>
+                            <field name="asset_type" optional="show"/>
                     <field name="sector"/>
                     <field name="current_price"/>
                     <field name="last_update"/>
@@ -26,6 +27,8 @@
                         <group string="Company Info">
                             <field name="name"/>
                             <field name="ticker"/>
+                            <field name="asset_type"/>
+                            <field name="crypto_symbol" invisible="asset_type != 'crypto'"/>
                             <field name="isin"/>
                             <field name="sector"/>
                             <field name="currency"/>
