@@ -23,6 +23,10 @@
                   parent="menu_investing_root"
                   action="action_investing_buy_sell_history"
                   sequence="4"/>
+        <menuitem id="investing_purchase_price_menu"
+                  parent="menu_investing_root"
+                  action="investing_purchase_price_action"
+                  sequence="3"/>
         <menuitem id="investing_dividend_menu"
                   parent="menu_investing_root"
                   action="investing_dividend_action"

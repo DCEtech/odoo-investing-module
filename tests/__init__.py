@@ -6,3 +6,4 @@ from . import (
     test_tax_engine,
     test_tax_year,
 )
+from . import test_ticker_resolution
