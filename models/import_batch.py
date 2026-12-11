@@ -1,6 +1,7 @@
 # Copyright 2026 Daniel Cejudo Echeverry
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 import logging
+import re
 from datetime import timedelta
 from pathlib import PurePath
 
@@ -150,6 +151,61 @@ class InvestingImportBatch(models.Model):
     # ------------------------------------------------------------------
     # Business logic
     # ------------------------------------------------------------------
+    def _localize_message(self, message: str) -> str:
+        """Translate a parser message into the user's language.
+
+        Parsers are pure Python (no Odoo, no translations) and always speak
+        English; their messages are translated here, where the language is known.
+        Unknown messages are returned unchanged.
+        """
+        if not message:
+            return message
+        _ = self.env._
+        exact = {
+            "Unknown asset identifier.": _("Unknown asset identifier."),
+            "Trade without shares.": _("Trade without shares."),
+            "Negative dividend (reversal): review manually.":
+                _("Negative dividend (reversal): review manually."),
+            "Booking type not supported yet (corporate action, interest...).":
+                _("Booking type not supported yet (corporate action, interest...)."),
+            "Saveback: bonus from the broker invested for you.":
+                _("Saveback: bonus from the broker invested for you."),
+            "The file is empty or has no header.": _("The file is empty or has no header."),
+            "The file has no rows.": _("The file has no rows."),
+            "Row without datetime/date.": _("Row without date."),
+            "The PDF is password protected.": _("The PDF is password protected."),
+            "This is not a Trade Republic document.": _("This is not a Trade Republic document."),
+            "Crypto document without a symbol such as (BTC).":
+                _("Crypto document without a symbol such as (BTC)."),
+            "No ISIN found in the document.": _("No ISIN found in the document."),
+            "Unknown document type (not a buy, sale or dividend).":
+                _("Unknown document type (not a buy, sale or dividend)."),
+            "The position row (quantity, price, amount) was not found.":
+                _("The position row (quantity, price, amount) was not found."),
+            "The operation date was not found.": _("The operation date was not found."),
+        }
+        if message in exact:
+            return exact[message]
+        patterns = [
+            (r"^Converted from (?P<cur>[A-Z]{3}) at (?P<rate>\S+) [A-Z]{3}/EUR\.$",
+             lambda m: _("Converted from %(cur)s at %(rate)s %(cur)s/EUR.",
+                         cur=m["cur"], rate=m["rate"])),
+            (r"^Invalid number: (?P<v>.*)$", lambda m: _("Invalid number: %s", m["v"])),
+            (r"^Unrecognized date: (?P<v>.*)$", lambda m: _("Unrecognized date: %s", m["v"])),
+            (r"^The PDF could not be read: (?P<v>.*)$",
+             lambda m: _("The PDF could not be read: %s", m["v"])),
+            (r"^This is not a Trade Republic transaction export\. Missing columns: (?P<v>.*)$",
+             lambda m: _("This is not a Trade Republic transaction export. "
+                         "Missing columns: %s", m["v"])),
+            (r"^(?P<file>.+): format not supported for (?P<broker>.+)\.$",
+             lambda m: _("%(file)s: format not supported for %(broker)s.",
+                         file=m["file"], broker=m["broker"])),
+        ]
+        for pattern, translate in patterns:
+            if match := re.match(pattern, message):
+                return translate(match)
+        return message
+
     def _read_files(self) -> tuple[list, list[str], list[str]]:
         """Parse every file. CSV first: it is the most reliable source, so when
         a PDF repeats an operation the CSV version is the one kept."""
@@ -161,7 +217,7 @@ class InvestingImportBatch(models.Model):
             try:
                 result = get_parser(self.broker, attachment.name).parse(attachment.raw)
             except ImportFormatError as error:
-                errors.append(f"{attachment.name}: {error}")
+                errors.append(f"{attachment.name}: {self._localize_message(str(error))}")
                 continue
             operations += [(op, attachment) for op in result.operations]
             if result.duplicated_in_file:
@@ -234,7 +290,7 @@ class InvestingImportBatch(models.Model):
         for op, attachment in operations:
             asset = assets.get(op.asset_key)
             key = match_key(op.asset_key, op.op_type)
-            status, message = "new", op.message
+            status, message = "new", self._localize_message(op.message)
             if op.op_type == "unsupported":
                 status = "unsupported"
             elif op.external_id in already:

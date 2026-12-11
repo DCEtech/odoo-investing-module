@@ -5,7 +5,7 @@
         <field name="model">investing.tax.year</field>
         <field name="arch" type="xml">
             <list decoration-muted="state == 'draft'">
-                <field name="fiscal_year" />
+                <field name="fiscal_year" options="{'enable_formatting': false}" />
                 <field name="regime" />
                 <field name="net_gain" sum="Total" />
                 <field name="tax_attributable" />
@@ -45,7 +45,7 @@
                     </div>
                     <group>
                         <group string="Parameters">
-                            <field name="fiscal_year" readonly="state == 'computed'" />
+                            <field name="fiscal_year" readonly="state == 'computed'" options="{'enable_formatting': false}" />
                             <field name="regime" readonly="state == 'computed'" />
                             <field
                                 name="other_savings_income"
@@ -116,7 +116,7 @@
         <field name="model">investing.tax.scale</field>
         <field name="arch" type="xml">
             <list>
-                <field name="fiscal_year" />
+                <field name="fiscal_year" options="{'enable_formatting': false}" />
                 <field name="regime" />
                 <field name="legal_reference" />
             </list>
@@ -131,7 +131,7 @@
                 <sheet>
                     <group>
                         <field name="regime" />
-                        <field name="fiscal_year" />
+                        <field name="fiscal_year" options="{'enable_formatting': false}" />
                         <field name="legal_reference" />
                         <field name="active" invisible="1" />
                     </group>
