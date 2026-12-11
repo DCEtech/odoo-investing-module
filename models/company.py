@@ -1,5 +1,6 @@
 from odoo import models, fields, api
 import logging
+from ..services.ticker_resolver import choose_ticker
 from ..services.yfinance_service import YFinanceService
 
 _logger = logging.getLogger(__name__)
@@ -22,6 +23,18 @@ class InvestingCompany(models.Model):
         index=True, copy=False,
         help="Crypto assets have no ISIN: broker imports match them by symbol (BTC, ETH...).",
     )
+    ticker_state = fields.Selection(
+        selection=[
+            ("pending", "To resolve"),
+            ("review", "To review"),
+            ("ok", "Confirmed"),
+        ],
+        default="ok",
+        required=True,
+        help="Assets created by an import get their Yahoo ticker resolved from the ISIN "
+        "in the background. 'To review': found, but not in EUR.",
+    )
+    ticker_note = fields.Char(readonly=True)
     sector = fields.Char(string="Sector")
     currency = fields.Char(string="Currency")
     current_price = fields.Float(string="Current Price")
@@ -55,9 +68,64 @@ class InvestingCompany(models.Model):
         self.env['investing.price.history'].create(records)
 
 
+    def write(self, vals):
+        # A ticker typed by the user is a confirmed ticker.
+        if "ticker" in vals and "ticker_state" not in vals:
+            vals = {**vals, "ticker_state": "ok", "ticker_note": False}
+        return super().write(vals)
+
+    def action_confirm_ticker(self) -> bool:
+        self.write({"ticker_state": "ok", "ticker_note": False})
+        return True
+
+    def action_resolve_ticker(self) -> bool:
+        """Button: resolve from the ISIN now and sync prices."""
+        service = YFinanceService()
+        for asset in self.filtered("isin"):
+            if asset._resolve_ticker(service):
+                asset.action_sync_data()
+        return True
+
+    def _resolve_ticker(self, service: YFinanceService) -> bool:
+        """Find the Yahoo ticker for the ISIN. Returns True when a ticker was set."""
+        self.ensure_one()
+        choice = choose_ticker(service.search_isin(self.isin))
+        if not choice:
+            self.write({
+                "ticker_state": "pending",
+                "ticker_note": self.env._("No listing found on Yahoo Finance for this ISIN."),
+            })
+            return False
+        self.write({
+            "ticker": choice.symbol,
+            "ticker_state": "ok" if choice.confident else "review",
+            "ticker_note": choice.note,
+        })
+        return True
+
+    @api.model
+    def _cron_resolve_pending_tickers(self, limit: int = 20) -> None:
+        """Background job: resolve tickers of imported assets, then sync their prices.
+
+        Network calls never run inside an import request, so a slow Yahoo does
+        not block the user; one failing asset does not stop the others.
+        """
+        service = YFinanceService()
+        for asset in self.search([("ticker_state", "=", "pending"), ("isin", "!=", False)],
+                                 limit=limit):
+            try:
+                with self.env.cr.savepoint():
+                    if asset._resolve_ticker(service):
+                        asset.action_sync_data()
+            except Exception as error:  # network/Yahoo errors: keep it pending, log, go on
+                self.env.invalidate_all()
+                _logger.warning("Ticker resolution failed for %s: %s", asset.isin, error)
+                asset.ticker_note = self.env._("Lookup failed, will retry: %s", error)
+
     @api.model
     def action_sync_all_companies(self): 
-        companies = self.search([])
+        # Pending assets still carry the ISIN as placeholder ticker: Yahoo would fail.
+        companies = self.search([("ticker_state", "!=", "pending")])
         for company in companies:
             try: 
                 company.action_sync_data()

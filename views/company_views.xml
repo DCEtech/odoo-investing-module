@@ -9,6 +9,9 @@
                     <field name="ticker"/>
                             <field name="isin"/>
                             <field name="asset_type" optional="show"/>
+                    <field name="ticker_state" widget="badge" optional="show"
+                           decoration-warning="ticker_state == 'review'"
+                           decoration-danger="ticker_state == 'pending'"/>
                     <field name="sector"/>
                     <field name="current_price"/>
                     <field name="last_update"/>
@@ -21,12 +24,19 @@
             <field name="arch" type="xml">
                 <form>
                     <header>
-                        <button name="action_sync_data" type="object" string="Sync Data" class="btn-primary"/>
+                        <button name="action_sync_data" type="object" string="Sync Data" class="btn-primary"
+                                invisible="ticker_state == 'pending'"/>
+                        <button name="action_resolve_ticker" type="object" string="Find Ticker from ISIN"
+                                invisible="not isin or ticker_state == 'ok'"/>
+                        <button name="action_confirm_ticker" type="object" string="Confirm Ticker"
+                                invisible="ticker_state != 'review'"/>
                     </header>
                     <sheet>
                         <group string="Company Info">
                             <field name="name"/>
                             <field name="ticker"/>
+                            <field name="ticker_state" widget="badge"/>
+                            <field name="ticker_note" invisible="not ticker_note"/>
                             <field name="asset_type"/>
                             <field name="crypto_symbol" invisible="asset_type != 'crypto'"/>
                             <field name="isin"/>

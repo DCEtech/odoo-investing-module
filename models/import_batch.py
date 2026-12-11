@@ -116,6 +116,11 @@ class InvestingImportBatch(models.Model):
                 self.env.invalidate_all()  # drop cache values of the rolled-back line
                 line.write({"status": "error", "message": str(error)})
         self.state = "done"
+        if self.line_ids.company_id.filtered(lambda asset: asset.ticker_state == "pending"):
+            # Resolve tickers and sync prices in the background, as soon as possible.
+            cron = self.env.ref("investing.ir_cron_resolve_tickers", raise_if_not_found=False)
+            if cron:
+                cron._trigger()
         _logger.info(
             "Import batch %s: %s lines imported, %s errors",
             self.id, self.count_imported, self.count_error,
@@ -330,8 +335,8 @@ class InvestingImportBatchLine(models.Model):
             }
         else:
             asset = Asset.search([("isin", "=", self.isin)], limit=1)
-            # Placeholder ticker: Yahoo tickers differ from ISINs, edit it to sync prices.
-            vals = {"isin": self.isin, "ticker": self.isin}
+            # Placeholder ticker until the background job resolves it from the ISIN.
+            vals = {"isin": self.isin, "ticker": self.isin, "ticker_state": "pending"}
         if not asset:
             asset = Asset.create({
                 "name": self.name or self.isin or self.crypto_symbol,

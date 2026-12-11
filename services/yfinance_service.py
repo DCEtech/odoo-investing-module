@@ -28,6 +28,11 @@ class YFinanceService:
             _logger.error("YFinance error for ticker %s: %s", ticker, e)
             raise
 
+    def search_isin(self, isin: str) -> list[dict]:
+        """Yahoo search results (listings) for an ISIN. Empty list if none."""
+        result = self._client().Search(isin, max_results=10, news_count=0, timeout=15)
+        return list(result.quotes or [])
+
     def get_current_price(self, ticker: str) -> float:
         try:
             info = self._client().Ticker(ticker).info

@@ -72,6 +72,22 @@ Validated with synthetic files and public reference documents. **Pending: valida
 with anonymized real exports of this account** (CSV `type` values for savings plans,
 current PDF layout).
 
+## Tickers and market prices
+
+Broker documents identify securities by ISIN, Yahoo Finance by ticker. Assets created
+by an import are marked **To resolve**; a background job (*Investing: Resolve Tickers
+of Imported Assets*, started right after each import and hourly as a safety net)
+searches the ISIN on Yahoo, prefers the EUR listing (Xetra first, as Trade Republic
+executes in EUR) and syncs current price, sector and price history.
+
+- **Confirmed**: EUR listing found.
+- **To review**: only a non-EUR listing found (e.g. AAPL in USD); edit the ticker
+  (e.g. `APC.DE`) or press *Confirm Ticker*.
+- **To resolve**: nothing found yet or Yahoo failed; retried every hour.
+
+*Price History* holds market quotes (daily close). Your own execution prices, exactly
+as in the broker documents, are in *Purchase Prices* (list, chart and pivot).
+
 ## Tax estimate limitations
 
 The estimate is indicative and is **not tax advice**:
