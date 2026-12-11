@@ -39,6 +39,7 @@ services/
   importers/           parsers PUROS por bróker y formato (registro en __init__.py)
     trade_republic.py      CSV "Transaction export" (columnas por nombre)
     trade_republic_pdf.py  PDF por operación (estructura, multi-idioma)
+  performance.py       series diarias capital aportado / invertido (puro)
   tax_engine.py        aritmética fiscal PURA (sin Odoo) → testeable aislada
   yfinance_service.py  integración externa (import protegido)
 wizard/                venta desde la posición

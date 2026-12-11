@@ -41,9 +41,11 @@ class YFinanceService:
             _logger.error("YFinance price error for %s: %s", ticker, e)
             return 0.0
 
-    def get_price_history(self, ticker: str, period: str = "1y"):
+    def get_price_history(self, ticker: str, period: str = "1y", start=None):
+        """Daily history: since ``start`` (a date) when given, else for ``period``."""
         try:
-            hist = self._client().Ticker(ticker).history(period=period)
+            ticker_api = self._client().Ticker(ticker)
+            hist = ticker_api.history(start=start) if start else ticker_api.history(period=period)
             if hist.empty:
                 raise ValueError(f"No history found for ticker: {ticker}")
             return hist

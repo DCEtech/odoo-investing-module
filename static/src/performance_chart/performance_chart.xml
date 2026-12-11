@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="investing.PerformanceChart">
+        <div class="o_investing_performance h-100 overflow-auto p-4">
+            <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-3">
+                <div class="d-flex flex-wrap gap-5">
+                    <div>
+                        <div class="text-muted small">
+                            <span class="o_investing_swatch" t-attf-style="background: {{colors.contributed}};"/>
+                            Contributed capital
+                        </div>
+                        <div class="fs-3 fw-bold" t-esc="money(summary.contributed)"/>
+                    </div>
+                    <div>
+                        <div class="text-muted small">
+                            <span class="o_investing_swatch" t-attf-style="background: {{colors.invested}};"/>
+                            Invested capital
+                        </div>
+                        <div class="fs-3 fw-bold" t-esc="money(summary.invested)"/>
+                    </div>
+                    <div>
+                        <div class="text-muted small">Difference</div>
+                        <div t-attf-class="fs-3 fw-bold {{summary.diff >= 0 ? 'text-success' : 'text-danger'}}">
+                            <t t-esc="signed(summary.diff)"/>
+                            <small class="ms-1">(<t t-esc="percent(summary.percent)"/>)</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="btn-group" role="group" aria-label="Period">
+                    <t t-foreach="periods" t-as="period" t-key="period.key">
+                        <button type="button"
+                                t-attf-class="btn {{state.period === period.key ? 'btn-primary' : 'btn-secondary'}}"
+                                t-on-click="() => this.selectPeriod(period.key)"
+                                t-esc="period.label"/>
+                    </t>
+                </div>
+            </div>
+            <div t-if="isEmpty" class="alert alert-info">
+                No operations yet: import your broker statements to see how your capital evolves.
+            </div>
+            <div t-else="" class="o_investing_performance_canvas">
+                <canvas t-ref="canvas"/>
+            </div>
+        </div>
+    </t>
+</templates>

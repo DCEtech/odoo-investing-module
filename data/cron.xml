@@ -10,7 +10,7 @@
             <field name="active">True</field>
         </record>
         <record id="ir_cron_resolve_tickers" model="ir.cron">
-            <field name="name">Investing: Resolve Tickers of Imported Assets</field>
+            <field name="name">Investing: Resolve Tickers and Sync New Assets</field>
             <field name="model_id" ref="model_investing_company"/>
             <field name="state">code</field>
             <field name="code">model._cron_resolve_pending_tickers()</field>

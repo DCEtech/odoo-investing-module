@@ -64,7 +64,8 @@ class TestTickerResolution(TransactionCase):
             self.Asset._cron_resolve_pending_tickers()
         self.assertEqual((world.ticker, world.ticker_state), ("EUNL.DE", "ok"))
         self.assertEqual((apple.ticker, apple.ticker_state), ("AAPL", "review"))
-        self.assertEqual(sync.call_count, 2)  # prices synced after resolving
+        # World + Apple after resolving, and BTC (valid ticker, never synced).
+        self.assertEqual(sync.call_count, 3)
 
     def test_yahoo_failure_keeps_asset_pending(self):
         asset = self.Asset.create({
@@ -88,3 +89,12 @@ class TestTickerResolution(TransactionCase):
         asset.write({"ticker_state": "review"})
         asset.ticker = "APC.DE"
         self.assertEqual(asset.ticker_state, "ok")
+
+    def test_never_synced_crypto_gets_synced(self):
+        btc = self.Asset.create({
+            "name": "Bitcoin", "ticker": "BTC-EUR", "asset_type": "crypto",
+            "crypto_symbol": "BTC",
+        })
+        with patch.object(type(self.Asset), "action_sync_data", autospec=True) as sync:
+            self.Asset._cron_resolve_pending_tickers()
+        self.assertIn(btc, [call.args[0] for call in sync.call_args_list])

@@ -1,5 +1,6 @@
 from odoo import models, fields, api
 import logging
+from datetime import timedelta
 from ..services.ticker_resolver import choose_ticker
 from ..services.yfinance_service import YFinanceService
 
@@ -55,7 +56,14 @@ class InvestingCompany(models.Model):
             'currency': data.get('currency', ''),
             'last_update': fields.Datetime.now(),
         })
-        history = service.get_price_history(self.ticker)
+        # From the first operation, so the performance chart covers all of it.
+        first = self.env["investing.buy.sell.history"].search(
+            [("company_id", "=", self.id)], order="date asc", limit=1
+        )
+        start = first.date.date() if first else None
+        if start and start > fields.Date.today() - timedelta(days=365):
+            start = None  # the default "1y" period already covers it
+        history = service.get_price_history(self.ticker, start=start)
         self.env['investing.price.history'].search([('company_id', '=', self.id)]).unlink()
         records = []
         for date, row in history.iterrows():
@@ -105,21 +113,31 @@ class InvestingCompany(models.Model):
 
     @api.model
     def _cron_resolve_pending_tickers(self, limit: int = 20) -> None:
-        """Background job: resolve tickers of imported assets, then sync their prices.
+        """Background job after imports: resolve tickers from ISIN and sync prices.
 
-        Network calls never run inside an import request, so a slow Yahoo does
-        not block the user; one failing asset does not stop the others.
+        Covers both assets whose ticker is still the ISIN placeholder and
+        assets that already have a valid ticker (crypto "BTC-EUR", resolved
+        ones) but were never synced, so new positions get a price right away.
+        Network calls never run inside an import request, and one failing
+        asset does not stop the others.
         """
         service = YFinanceService()
-        for asset in self.search([("ticker_state", "=", "pending"), ("isin", "!=", False)],
-                                 limit=limit):
+        assets = self.search(
+            [
+                "|",
+                "&", ("ticker_state", "=", "pending"), ("isin", "!=", False),
+                "&", ("ticker_state", "!=", "pending"), ("last_update", "=", False),
+            ],
+            limit=limit,
+        )
+        for asset in assets:
             try:
                 with self.env.cr.savepoint():
-                    if asset._resolve_ticker(service):
+                    if asset.ticker_state != "pending" or asset._resolve_ticker(service):
                         asset.action_sync_data()
-            except Exception as error:  # network/Yahoo errors: keep it pending, log, go on
+            except Exception as error:  # network/Yahoo errors: log, retry next run
                 self.env.invalidate_all()
-                _logger.warning("Ticker resolution failed for %s: %s", asset.isin, error)
+                _logger.warning("Ticker/price sync failed for %s: %s", asset.display_name, error)
                 asset.ticker_note = self.env._("Lookup failed, will retry: %s", error)
 
     @api.model
