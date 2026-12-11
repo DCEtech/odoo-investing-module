@@ -6,39 +6,75 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-11 20:23+0000\n"
+"PO-Revision-Date: 2026-12-11 20:23+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
+"Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
 
 #. module: investing
-#: model:ir.actions.client,name:investing.investing_performance_action
-#: model:ir.ui.menu,name:investing.investing_performance_menu
-msgid "Performance"
-msgstr "Rendimiento"
+#. odoo-python
+#: code:addons/investing/models/import_batch.py:0
+msgid "%(count)s operations read from %(files)s files."
+msgstr "%(count)s operaciones leídas de %(files)s ficheros."
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/wizard/import_statement_wizard.py:0
+msgid "%(file)s is larger than 5 MB."
+msgstr "%(file)s ocupa más de 5 MB."
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/wizard/import_statement_wizard.py:0
+msgid "%(file)s is not a text CSV."
+msgstr "%(file)s no es un CSV de texto."
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/wizard/import_statement_wizard.py:0
+msgid "%(file)s is not a valid PDF."
+msgstr "%(file)s no es un PDF válido."
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/models/import_batch.py:0
+msgid "%(file)s: %(count)s repeated rows skipped."
+msgstr "%(file)s: se han omitido %(count)s filas repetidas."
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/models/import_batch.py:0
+msgid "%(file)s: format not supported for %(broker)s."
+msgstr "%(file)s: formato no soportado para %(broker)s."
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/wizard/import_statement_wizard.py:0
+msgid "%(file)s: only %(types)s files are accepted."
+msgstr "%(file)s: solo se aceptan ficheros %(types)s."
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/wizard/import_statement_wizard.py:0
+msgid "%s files"
+msgstr "%s ficheros"
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/models/import_batch.py:0
+msgid "(cash, ignored)"
+msgstr "(efectivo, ignorado)"
 
 #. module: investing
 #. odoo-javascript
 #: code:addons/investing/static/src/performance_chart/performance_chart.js:0
-#: code:addons/investing/static/src/performance_chart/performance_chart.xml:0
-msgid "Contributed capital"
-msgstr "Capital aportado"
-
-#. module: investing
-#. odoo-javascript
-#: code:addons/investing/static/src/performance_chart/performance_chart.js:0
-#: code:addons/investing/static/src/performance_chart/performance_chart.xml:0
-msgid "Invested capital"
-msgstr "Capital invertido"
-
-#. module: investing
-#. odoo-javascript
-#: code:addons/investing/static/src/performance_chart/performance_chart.js:0
-#: code:addons/investing/static/src/performance_chart/performance_chart.xml:0
-msgid "Difference"
-msgstr "Diferencia"
+msgid "1M"
+msgstr "1M"
 
 #. module: investing
 #. odoo-javascript
@@ -49,8 +85,893 @@ msgstr "1A"
 #. module: investing
 #. odoo-javascript
 #: code:addons/investing/static/src/performance_chart/performance_chart.js:0
+msgid "6M"
+msgstr "6M"
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/models/import_batch.py:0
+msgid "A new asset will be created."
+msgstr "Se creará un valor nuevo."
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_tax_scale__active
+msgid "Active"
+msgstr "Activo"
+
+#. module: investing
+#: model:ir.model.fields,help:investing.field_investing_tax_year__tax_attributable
+msgid ""
+"Additional tax caused by the investment results. A negative value means the "
+"losses reduce the tax on other savings income."
+msgstr "Impuesto adicional que generan los resultados de las inversiones. Un valor negativo significa que las pérdidas reducen el impuesto del resto de rendimientos del ahorro."
+
+#. module: investing
+#. odoo-javascript
+#: code:addons/investing/static/src/performance_chart/performance_chart.js:0
 msgid "All"
 msgstr "Todo"
+
+#. module: investing
+#: model:ir.model.fields.selection,name:investing.selection__investing_import_batch_line__status__duplicate
+msgid "Already imported"
+msgstr "Ya importado"
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/models/import_batch.py:0
+msgid "Already imported (detected while importing)."
+msgstr "Ya importado (detectado al importar)."
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_import_batch_line__amount
+msgid "Amount"
+msgstr "Importe"
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/models/import_batch.py:0
+msgid "An imported batch cannot be parsed again."
+msgstr "Un lote importado no se puede volver a leer."
+
+#. module: investing
+#: model:ir.model.constraint,message:investing.constraint_investing_company_isin_uniq
+msgid "Another asset already has this ISIN."
+msgstr "Ya existe otro valor con este ISIN."
+
+#. module: investing
+#: model:ir.model.constraint,message:investing.constraint_investing_company_crypto_symbol_uniq
+msgid "Another asset already has this crypto symbol."
+msgstr "Ya existe otro valor con este símbolo cripto."
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_dividend__company_id
+#: model:ir.model.fields,field_description:investing.field_investing_import_batch_line__company_id
+#: model:ir.model.fields,field_description:investing.field_investing_tax_year_line__company_id
+#: model_terms:ir.ui.view,arch_db:investing.investing_dividend_view_search
+msgid "Asset"
+msgstr "Valor"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_company__asset_type
+msgid "Asset Type"
+msgstr "Tipo de valor"
+
+#. module: investing
+#: model:ir.model.fields,help:investing.field_investing_company__ticker_state
+msgid ""
+"Assets created by an import get their Yahoo ticker resolved from the ISIN in"
+" the background. 'To review': found, but not in EUR."
+msgstr "A los valores creados por una importación se les busca el ticker de Yahoo a partir del ISIN en segundo plano. 'Por revisar': encontrado, pero no cotiza en EUR."
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_portfolio_sell_wizard__available_shares
+msgid "Available Shares"
+msgstr "Títulos disponibles"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_import_batch_line__batch_id
+msgid "Batch"
+msgstr "Lote"
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/models/import_batch.py:0
+msgid "Booking type not supported yet (corporate action, interest...)."
+msgstr "Tipo de operación todavía no soportado (operación corporativa, intereses...)."
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_tax_scale__line_ids
+msgid "Brackets"
+msgstr "Tramos"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_import_batch__broker
+#: model:ir.model.fields,field_description:investing.field_investing_import_statement_wizard__broker
+msgid "Broker"
+msgstr "Bróker"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_import_batch_line__raw_type
+msgid "Broker Type"
+msgstr "Tipo en el bróker"
+
+#. module: investing
+#: model:ir.model.fields,help:investing.field_investing_buy_sell_history__document_id
+#: model:ir.model.fields,help:investing.field_investing_dividend__document_id
+msgid "Broker document (PDF) that proves this operation."
+msgstr "Documento del bróker (PDF) que justifica esta operación."
+
+#. module: investing
+#: model:ir.model.fields,help:investing.field_investing_buy_sell_history__fee
+msgid ""
+"Broker fee of the operation. It is part of the acquisition cost (buy) or "
+"reduces the transmission value (sell), art. 35 LIRPF."
+msgstr "Comisión del bróker. Forma parte del valor de adquisición (compra) o reduce el valor de transmisión (venta), art. 35 LIRPF."
+
+#. module: investing
+#: model:ir.model.fields,help:investing.field_investing_buy_sell_history__external_id
+msgid "Broker's booking id."
+msgstr "Identificador de la operación en el bróker."
+
+#. module: investing
+#: model:ir.model.fields.selection,name:investing.selection__investing_buy_sell_history__order_type__buy
+#: model:ir.model.fields.selection,name:investing.selection__investing_import_batch_line__op_type__buy
+#: model_terms:ir.ui.view,arch_db:investing.buy_sell_history_search
+msgid "Buy"
+msgstr "Compra"
+
+#. module: investing
+#: model:ir.actions.act_window,name:investing.action_investing_buy_sell_history
+#: model:ir.ui.menu,name:investing.menu_investing_buy_sell_history
+msgid "Buy/Sell History"
+msgstr "Historial de compras/ventas"
+
+#. module: investing
+#: model_terms:ir.ui.view,arch_db:investing.investing_import_statement_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:investing.view_sell_wizard_form
+msgid "Cancel"
+msgstr "Cancelar"
+
+#. module: investing
+#: model:ir.model.fields,help:investing.field_investing_tax_year__loss_carryforward
+msgid ""
+"Capital losses of the previous 4 years still pending offset, as shown in "
+"last year's tax return."
+msgstr "Pérdidas patrimoniales de los 4 ejercicios anteriores pendientes de compensar, según la declaración del año pasado."
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_tax_year__carryforward_used
+msgid "Carryforward Used"
+msgstr "Compensación aplicada de años anteriores"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_price_history__close_price
+msgid "Close Price"
+msgstr "Precio de cierre"
+
+#. module: investing
+#: model:ir.actions.act_window,name:investing.action_investing_company
+#: model:ir.ui.menu,name:investing.menu_investing_companies
+msgid "Companies"
+msgstr "Valores"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_buy_sell_history__company_id
+#: model:ir.model.fields,field_description:investing.field_investing_portfolio__company_id
+#: model:ir.model.fields,field_description:investing.field_investing_price_history__company_id
+#: model_terms:ir.ui.view,arch_db:investing.buy_sell_history_search
+msgid "Company"
+msgstr "Valor"
+
+#. module: investing
+#: model_terms:ir.ui.view,arch_db:investing.view_investing_company_form
+msgid "Company Info"
+msgstr "Datos del valor"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_company__name
+msgid "Company Name"
+msgstr "Nombre del valor"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_tax_year_line__computable_gain
+msgid "Computable Gain"
+msgstr "Ganancia computable"
+
+#. module: investing
+#: model_terms:ir.ui.view,arch_db:investing.investing_tax_year_view_form
+msgid "Compute"
+msgstr "Calcular"
+
+#. module: investing
+#: model:ir.model.fields.selection,name:investing.selection__investing_tax_year__state__computed
+msgid "Computed"
+msgstr "Calculado"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_tax_year__computed_on
+msgid "Computed On"
+msgstr "Calculado el"
+
+#. module: investing
+#: model:ir.ui.menu,name:investing.investing_menu_config
+msgid "Configuration"
+msgstr "Configuración"
+
+#. module: investing
+#: model_terms:ir.ui.view,arch_db:investing.view_sell_wizard_form
+msgid "Confirm Sell"
+msgstr "Confirmar venta"
+
+#. module: investing
+#: model_terms:ir.ui.view,arch_db:investing.view_investing_company_form
+msgid "Confirm Ticker"
+msgstr "Confirmar ticker"
+
+#. module: investing
+#: model:ir.model.fields.selection,name:investing.selection__investing_company__ticker_state__ok
+msgid "Confirmed"
+msgstr "Confirmado"
+
+#. module: investing
+#. odoo-javascript
+#: code:addons/investing/static/src/performance_chart/performance_chart.js:0
+#: code:addons/investing/static/src/performance_chart/performance_chart.xml:0
+msgid "Contributed capital"
+msgstr "Capital aportado"
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/models/import_batch.py:0
+msgid "Converted from %(cur)s at %(rate)s %(cur)s/EUR."
+msgstr "Convertido desde %(cur)s a %(rate)s %(cur)s/EUR."
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_import_batch__count_duplicate
+msgid "Count Duplicate"
+msgstr "Nº duplicados"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_import_batch__count_error
+msgid "Count Error"
+msgstr "Nº errores"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_import_batch__count_imported
+msgid "Count Imported"
+msgstr "Nº importados"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_import_batch__count_new
+msgid "Count New"
+msgstr "Nº por importar"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_import_batch__count_unknown_asset
+msgid "Count Unknown Asset"
+msgstr "Nº valores desconocidos"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_import_batch__count_unsupported
+msgid "Count Unsupported"
+msgstr "Nº no soportados"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_import_batch__create_missing_assets
+#: model:ir.model.fields,field_description:investing.field_investing_import_statement_wizard__create_missing_assets
+msgid "Create Missing Assets"
+msgstr "Crear valores que falten"
+
+#. module: investing
+#: model_terms:ir.actions.act_window,help:investing.investing_tax_year_action
+msgid ""
+"Create a fiscal year and press Compute: the sales of that year are netted\n"
+"                and the configured tax scale is applied."
+msgstr "Crea un ejercicio fiscal y pulsa Calcular: se compensan las ventas de ese año y se aplica la escala de gravamen configurada."
+
+#. module: investing
+#: model:ir.model.fields,help:investing.field_investing_import_statement_wizard__create_missing_assets
+msgid "Create an asset for every ISIN that does not exist yet."
+msgstr "Crear un valor por cada ISIN que todavía no exista."
+
+#. module: investing
+#: model:ir.model.fields,help:investing.field_investing_import_batch__create_missing_assets
+msgid ""
+"Create an asset for every ISIN that does not exist yet. Its ticker is set to"
+" the ISIN: edit it before syncing prices with Yahoo Finance."
+msgstr "Crear un valor por cada ISIN que todavía no exista. Su ticker se rellena con el ISIN: corrígelo antes de sincronizar precios con Yahoo Finance."
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_buy_sell_history__create_uid
+#: model:ir.model.fields,field_description:investing.field_investing_company__create_uid
+#: model:ir.model.fields,field_description:investing.field_investing_dividend__create_uid
+#: model:ir.model.fields,field_description:investing.field_investing_import_batch__create_uid
+#: model:ir.model.fields,field_description:investing.field_investing_import_batch_line__create_uid
+#: model:ir.model.fields,field_description:investing.field_investing_import_statement_wizard__create_uid
+#: model:ir.model.fields,field_description:investing.field_investing_portfolio__create_uid
+#: model:ir.model.fields,field_description:investing.field_investing_portfolio_sell_wizard__create_uid
+#: model:ir.model.fields,field_description:investing.field_investing_price_history__create_uid
+#: model:ir.model.fields,field_description:investing.field_investing_tax_scale__create_uid
+#: model:ir.model.fields,field_description:investing.field_investing_tax_scale_line__create_uid
+#: model:ir.model.fields,field_description:investing.field_investing_tax_year__create_uid
+#: model:ir.model.fields,field_description:investing.field_investing_tax_year_line__create_uid
+msgid "Created by"
+msgstr "Creado por"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_buy_sell_history__create_date
+#: model:ir.model.fields,field_description:investing.field_investing_company__create_date
+#: model:ir.model.fields,field_description:investing.field_investing_dividend__create_date
+#: model:ir.model.fields,field_description:investing.field_investing_import_batch__create_date
+#: model:ir.model.fields,field_description:investing.field_investing_import_batch_line__create_date
+#: model:ir.model.fields,field_description:investing.field_investing_import_statement_wizard__create_date
+#: model:ir.model.fields,field_description:investing.field_investing_portfolio__create_date
+#: model:ir.model.fields,field_description:investing.field_investing_portfolio_sell_wizard__create_date
+#: model:ir.model.fields,field_description:investing.field_investing_price_history__create_date
+#: model:ir.model.fields,field_description:investing.field_investing_tax_scale__create_date
+#: model:ir.model.fields,field_description:investing.field_investing_tax_scale_line__create_date
+#: model:ir.model.fields,field_description:investing.field_investing_tax_year__create_date
+#: model:ir.model.fields,field_description:investing.field_investing_tax_year_line__create_date
+msgid "Created on"
+msgstr "Creado el"
+
+#. module: investing
+#: model:ir.model.fields.selection,name:investing.selection__investing_company__asset_type__crypto
+msgid "Crypto"
+msgstr "Cripto"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_company__crypto_symbol
+#: model:ir.model.fields,field_description:investing.field_investing_import_batch_line__crypto_symbol
+msgid "Crypto Symbol"
+msgstr "Símbolo cripto"
+
+#. module: investing
+#: model:ir.model.fields,help:investing.field_investing_company__crypto_symbol
+msgid ""
+"Crypto assets have no ISIN: broker imports match them by symbol (BTC, "
+"ETH...)."
+msgstr "Las criptomonedas no tienen ISIN: las importaciones las identifican por su símbolo (BTC, ETH...)."
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/models/import_batch.py:0
+msgid "Crypto document without a symbol such as (BTC)."
+msgstr "Documento de cripto sin un símbolo del tipo (BTC)."
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_company__currency
+#: model:ir.model.fields,field_description:investing.field_investing_dividend__currency
+#: model:ir.model.fields,field_description:investing.field_investing_import_batch_line__currency
+msgid "Currency"
+msgstr "Divisa"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_company__current_price
+msgid "Current Price"
+msgstr "Precio actual"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_portfolio__current_value
+msgid "Current Value"
+msgstr "Valor actual"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_dividend__date
+#: model:ir.model.fields,field_description:investing.field_investing_import_batch_line__date
+#: model:ir.model.fields,field_description:investing.field_investing_portfolio_sell_wizard__date
+#: model:ir.model.fields,field_description:investing.field_investing_price_history__date
+#: model_terms:ir.ui.view,arch_db:investing.investing_dividend_view_search
+msgid "Date"
+msgstr "Fecha"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_buy_sell_history__date
+#: model:ir.model.fields,field_description:investing.field_investing_tax_year_line__date
+msgid "Date time"
+msgstr "Fecha y hora"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_tax_year_line__deferred_loss
+msgid "Deferred Loss"
+msgstr "Pérdida diferida"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_tax_year__deferred_losses
+msgid "Deferred Losses"
+msgstr "Pérdidas diferidas"
+
+#. module: investing
+#. odoo-javascript
+#: code:addons/investing/static/src/performance_chart/performance_chart.js:0
+#: code:addons/investing/static/src/performance_chart/performance_chart.xml:0
+msgid "Difference"
+msgstr "Diferencia"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_buy_sell_history__display_name
+#: model:ir.model.fields,field_description:investing.field_investing_company__display_name
+#: model:ir.model.fields,field_description:investing.field_investing_dividend__display_name
+#: model:ir.model.fields,field_description:investing.field_investing_import_batch__display_name
+#: model:ir.model.fields,field_description:investing.field_investing_import_batch_line__display_name
+#: model:ir.model.fields,field_description:investing.field_investing_import_statement_wizard__display_name
+#: model:ir.model.fields,field_description:investing.field_investing_performance__display_name
+#: model:ir.model.fields,field_description:investing.field_investing_portfolio__display_name
+#: model:ir.model.fields,field_description:investing.field_investing_portfolio_sell_wizard__display_name
+#: model:ir.model.fields,field_description:investing.field_investing_price_history__display_name
+#: model:ir.model.fields,field_description:investing.field_investing_tax_scale__display_name
+#: model:ir.model.fields,field_description:investing.field_investing_tax_scale_line__display_name
+#: model:ir.model.fields,field_description:investing.field_investing_tax_year__display_name
+#: model:ir.model.fields,field_description:investing.field_investing_tax_year_line__display_name
+msgid "Display Name"
+msgstr "Nombre mostrado"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_import_batch_line__dividend_id
+#: model:ir.model.fields.selection,name:investing.selection__investing_import_batch_line__op_type__dividend
+msgid "Dividend"
+msgstr "Dividendo"
+
+#. module: investing
+#: model:ir.actions.act_window,name:investing.investing_dividend_action
+#: model:ir.ui.menu,name:investing.investing_dividend_menu
+msgid "Dividends"
+msgstr "Dividendos"
+
+#. module: investing
+#: model:ir.model.fields.selection,name:investing.selection__investing_import_batch__state__draft
+#: model:ir.model.fields.selection,name:investing.selection__investing_tax_year__state__draft
+msgid "Draft"
+msgstr "Borrador"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_tax_year__effective_rate
+msgid "Effective Rate (%)"
+msgstr "Tipo efectivo (%)"
+
+#. module: investing
+#: model:ir.model.fields.selection,name:investing.selection__investing_import_batch_line__status__error
+msgid "Error"
+msgstr "Error"
+
+#. module: investing
+#: model_terms:ir.actions.act_window,help:investing.investing_tax_year_action
+msgid "Estimate the tax due for a fiscal year"
+msgstr "Estima el impuesto de un ejercicio fiscal"
+
+#. module: investing
+#: model:ir.model.fields,help:investing.field_investing_buy_sell_history__savings_plan
+msgid "Executed by a broker savings plan."
+msgstr "Ejecutada por un plan de inversión del bróker."
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_tax_year__nonresident_exempt
+msgid "Exempt by Treaty / EU Rule"
+msgstr "Exenta por convenio / normativa UE"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_buy_sell_history__external_id
+#: model:ir.model.fields,field_description:investing.field_investing_dividend__external_id
+#: model:ir.model.fields,field_description:investing.field_investing_import_batch_line__external_id
+msgid "External"
+msgstr "Externo"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_buy_sell_history__fee
+#: model:ir.model.fields,field_description:investing.field_investing_import_batch_line__fee
+msgid "Fee"
+msgstr "Comisión"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_import_batch_line__fifo_warning
+msgid "Fifo Warning"
+msgstr "Aviso FIFO"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_import_batch_line__attachment_id
+msgid "File"
+msgstr "Fichero"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_import_statement_wizard__attachment_ids
+msgid "Files"
+msgstr "Ficheros"
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/models/import_batch.py:0
+msgid "Files that could not be read:"
+msgstr "Ficheros que no se han podido leer:"
+
+#. module: investing
+#: model_terms:ir.ui.view,arch_db:investing.view_investing_company_form
+msgid "Find Ticker from ISIN"
+msgstr "Buscar ticker por ISIN"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_tax_scale__fiscal_year
+#: model:ir.model.fields,field_description:investing.field_investing_tax_year__fiscal_year
+msgid "Fiscal Year"
+msgstr "Ejercicio fiscal"
+
+#. module: investing
+#: model:ir.actions.act_window,name:investing.investing_tax_year_action
+#: model:ir.ui.menu,name:investing.investing_tax_year_menu
+msgid "Fiscal Years"
+msgstr "Ejercicios fiscales"
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/models/tax_year.py:0
+msgid "Fiscal year %s"
+msgstr "Ejercicio fiscal %s"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_tax_scale_line__lower_bound
+msgid "From (EUR)"
+msgstr "Desde (EUR)"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_tax_year_line__gain
+msgid "Gain / Loss"
+msgstr "Ganancia / pérdida"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_dividend__gross_amount
+msgid "Gross Amount"
+msgstr "Importe bruto"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_import_batch__has_fifo_warning
+msgid "Has Fifo Warning"
+msgstr "Tiene aviso FIFO"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_tax_year__has_foreign_currency
+msgid "Has Foreign Currency"
+msgstr "Tiene divisa extranjera"
+
+#. module: investing
+#: model:ir.model,name:investing.model_investing_buy_sell_history
+msgid "Historical buy/sell"
+msgstr "Historial de compras/ventas"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_import_batch_line__history_id
+msgid "History"
+msgstr "Historial"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_buy_sell_history__id
+#: model:ir.model.fields,field_description:investing.field_investing_company__id
+#: model:ir.model.fields,field_description:investing.field_investing_dividend__id
+#: model:ir.model.fields,field_description:investing.field_investing_import_batch__id
+#: model:ir.model.fields,field_description:investing.field_investing_import_batch_line__id
+#: model:ir.model.fields,field_description:investing.field_investing_import_statement_wizard__id
+#: model:ir.model.fields,field_description:investing.field_investing_performance__id
+#: model:ir.model.fields,field_description:investing.field_investing_portfolio__id
+#: model:ir.model.fields,field_description:investing.field_investing_portfolio_sell_wizard__id
+#: model:ir.model.fields,field_description:investing.field_investing_price_history__id
+#: model:ir.model.fields,field_description:investing.field_investing_tax_scale__id
+#: model:ir.model.fields,field_description:investing.field_investing_tax_scale_line__id
+#: model:ir.model.fields,field_description:investing.field_investing_tax_year__id
+#: model:ir.model.fields,field_description:investing.field_investing_tax_year_line__id
+msgid "ID"
+msgstr "ID"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_company__isin
+#: model:ir.model.fields,field_description:investing.field_investing_import_batch_line__isin
+msgid "ISIN"
+msgstr "ISIN"
+
+#. module: investing
+#: model:ir.model.fields,help:investing.field_investing_buy_sell_history__match_key
+#: model:ir.model.fields,help:investing.field_investing_dividend__match_key
+msgid ""
+"ISIN|type: finds the same operation coming from another source (CSV vs PDF)."
+msgstr "ISIN|tipo: localiza la misma operación llegada desde otra fuente (CSV y PDF)."
+
+#. module: investing
+#: model:ir.ui.menu,name:investing.investing_menu_import
+#: model_terms:ir.ui.view,arch_db:investing.investing_import_batch_view_form
+msgid "Import"
+msgstr "Importar"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_buy_sell_history__import_batch_id
+#: model:ir.model.fields,field_description:investing.field_investing_dividend__import_batch_id
+msgid "Import Batch"
+msgstr "Lote de importación"
+
+#. module: investing
+#: model:ir.model,name:investing.model_investing_import_statement_wizard
+msgid "Import Broker Statement"
+msgstr "Importar extracto del bróker"
+
+#. module: investing
+#: model:ir.actions.act_window,name:investing.investing_import_statement_wizard_action
+#: model:ir.ui.menu,name:investing.investing_import_statement_menu
+msgid "Import Statement"
+msgstr "Importar extracto"
+
+#. module: investing
+#: model_terms:ir.actions.act_window,help:investing.investing_import_batch_action
+msgid "Import your broker statement"
+msgstr "Importa tu extracto del bróker"
+
+#. module: investing
+#: model:ir.model.fields.selection,name:investing.selection__investing_import_batch__state__done
+#: model:ir.model.fields.selection,name:investing.selection__investing_import_batch_line__status__imported
+msgid "Imported"
+msgstr "Importado"
+
+#. module: investing
+#: model:ir.actions.act_window,name:investing.investing_import_batch_action
+#: model:ir.ui.menu,name:investing.investing_import_batch_menu
+msgid "Imported Statements"
+msgstr "Extractos importados"
+
+#. module: investing
+#: model:ir.model.fields,help:investing.field_investing_tax_scale_line__lower_bound
+msgid "Inclusive lower bound of the bracket."
+msgstr "Límite inferior del tramo (incluido)."
+
+#. module: investing
+#: model_terms:ir.ui.view,arch_db:investing.investing_tax_year_view_form
+msgid ""
+"Indicative estimate, not tax advice. It does not include fees nor the\n"
+"                        conversion to EUR at each operation's exchange rate. Check it against\n"
+"                        your draft return (Renta Web / Modelo 210) or a tax advisor."
+msgstr "Estimación orientativa, no es asesoramiento fiscal. No incluye comisiones ni la conversión a EUR al tipo de cambio de cada operación. Contrástala con tu borrador (Renta Web / Modelo 210) o con un asesor fiscal."
+
+#. module: investing
+#: model:ir.model.fields,help:investing.field_investing_company__isin
+msgid ""
+"International Securities Identification Number. Used to match broker "
+"imports."
+msgstr "Código internacional de identificación de valores. Sirve para identificar el valor en las importaciones del bróker."
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/models/import_batch.py:0
+msgid "Invalid number: %s"
+msgstr "Número no válido: %s"
+
+#. module: investing
+#. odoo-javascript
+#: code:addons/investing/static/src/performance_chart/performance_chart.js:0
+#: code:addons/investing/static/src/performance_chart/performance_chart.xml:0
+msgid "Invested capital"
+msgstr "Capital invertido"
+
+#. module: investing
+#: model:ir.ui.menu,name:investing.menu_investing_root
+msgid "Investing"
+msgstr "Inversiones"
+
+#. module: investing
+#: model:ir.model,name:investing.model_investing_company
+msgid "Investing Company"
+msgstr "Valor de inversión"
+
+#. module: investing
+#: model:ir.model,name:investing.model_investing_dividend
+msgid "Investing Dividend"
+msgstr "Dividendo de inversión"
+
+#. module: investing
+#: model:ir.model,name:investing.model_investing_tax_year_line
+msgid "Investing Fiscal Year Sale Line"
+msgstr "Línea de venta del ejercicio fiscal"
+
+#. module: investing
+#: model:ir.model,name:investing.model_investing_tax_year
+msgid "Investing Fiscal Year Tax Estimation"
+msgstr "Estimación fiscal del ejercicio"
+
+#. module: investing
+#: model:ir.model,name:investing.model_investing_import_batch
+msgid "Investing Import Batch"
+msgstr "Lote de importación"
+
+#. module: investing
+#: model:ir.model,name:investing.model_investing_import_batch_line
+msgid "Investing Import Batch Line"
+msgstr "Línea del lote de importación"
+
+#. module: investing
+#: model:res.groups,name:investing.group_investing_manager
+msgid "Investing Manager"
+msgstr "Responsable de inversiones"
+
+#. module: investing
+#: model:ir.model,name:investing.model_investing_performance
+msgid "Investing Performance Series"
+msgstr "Series de rendimiento"
+
+#. module: investing
+#: model:ir.model,name:investing.model_investing_portfolio
+msgid "Investing Portfolio"
+msgstr "Cartera de inversión"
+
+#. module: investing
+#: model:ir.model,name:investing.model_investing_price_history
+msgid "Investing Price History"
+msgstr "Histórico de precios"
+
+#. module: investing
+#: model:ir.model,name:investing.model_investing_tax_scale
+msgid "Investing Tax Scale"
+msgstr "Escala de gravamen"
+
+#. module: investing
+#: model:ir.model,name:investing.model_investing_tax_scale_line
+msgid "Investing Tax Scale Bracket"
+msgstr "Tramo de la escala de gravamen"
+
+#. module: investing
+#: model:res.groups,name:investing.group_investing_user
+msgid "Investing User"
+msgstr "Usuario de inversiones"
+
+#. module: investing
+#: model:ir.actions.server,name:investing.ir_cron_resolve_tickers_ir_actions_server
+msgid "Investing: Resolve Tickers and Sync New Assets"
+msgstr "Inversiones: buscar tickers y sincronizar valores nuevos"
+
+#. module: investing
+#: model:ir.actions.server,name:investing.ir_cron_sync_investing_companies_ir_actions_server
+msgid "Investing: Sync Company Prices"
+msgstr "Inversiones: sincronizar precios de los valores"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_company__last_update
+msgid "Last Update"
+msgstr "Última actualización"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_buy_sell_history__write_uid
+#: model:ir.model.fields,field_description:investing.field_investing_company__write_uid
+#: model:ir.model.fields,field_description:investing.field_investing_dividend__write_uid
+#: model:ir.model.fields,field_description:investing.field_investing_import_batch__write_uid
+#: model:ir.model.fields,field_description:investing.field_investing_import_batch_line__write_uid
+#: model:ir.model.fields,field_description:investing.field_investing_import_statement_wizard__write_uid
+#: model:ir.model.fields,field_description:investing.field_investing_portfolio__write_uid
+#: model:ir.model.fields,field_description:investing.field_investing_portfolio_sell_wizard__write_uid
+#: model:ir.model.fields,field_description:investing.field_investing_price_history__write_uid
+#: model:ir.model.fields,field_description:investing.field_investing_tax_scale__write_uid
+#: model:ir.model.fields,field_description:investing.field_investing_tax_scale_line__write_uid
+#: model:ir.model.fields,field_description:investing.field_investing_tax_year__write_uid
+#: model:ir.model.fields,field_description:investing.field_investing_tax_year_line__write_uid
+msgid "Last Updated by"
+msgstr "Última actualización por"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_buy_sell_history__write_date
+#: model:ir.model.fields,field_description:investing.field_investing_company__write_date
+#: model:ir.model.fields,field_description:investing.field_investing_dividend__write_date
+#: model:ir.model.fields,field_description:investing.field_investing_import_batch__write_date
+#: model:ir.model.fields,field_description:investing.field_investing_import_batch_line__write_date
+#: model:ir.model.fields,field_description:investing.field_investing_import_statement_wizard__write_date
+#: model:ir.model.fields,field_description:investing.field_investing_portfolio__write_date
+#: model:ir.model.fields,field_description:investing.field_investing_portfolio_sell_wizard__write_date
+#: model:ir.model.fields,field_description:investing.field_investing_price_history__write_date
+#: model:ir.model.fields,field_description:investing.field_investing_tax_scale__write_date
+#: model:ir.model.fields,field_description:investing.field_investing_tax_scale_line__write_date
+#: model:ir.model.fields,field_description:investing.field_investing_tax_year__write_date
+#: model:ir.model.fields,field_description:investing.field_investing_tax_year_line__write_date
+msgid "Last Updated on"
+msgstr "Última actualización el"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_tax_scale__legal_reference
+msgid "Legal Reference"
+msgstr "Referencia legal"
+
+#. module: investing
+#: model:ir.model.fields,help:investing.field_investing_tax_scale__legal_reference
+msgid "Legal basis of the scale, e.g. 'arts. 66 y 76 LIRPF'."
+msgstr "Base legal de la escala, p. ej. 'arts. 66 y 76 LIRPF'."
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_import_batch__line_ids
+#: model:ir.model.fields,field_description:investing.field_investing_tax_year__line_ids
+msgid "Line"
+msgstr "Línea"
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/models/company.py:0
+msgid "Lookup failed, will retry: %s"
+msgstr "La búsqueda ha fallado, se reintentará: %s"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_tax_year__rcm_offset_used
+msgid "Loss Offset Against Capital Income"
+msgstr "Pérdida compensada con rendimientos del capital"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_tax_year__loss_to_carryforward
+msgid "Loss To Carryforward"
+msgstr "Pérdida a compensar en años siguientes"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_tax_year__loss_carryforward
+msgid "Losses Pending from Previous Years"
+msgstr "Pérdidas pendientes de años anteriores"
+
+#. module: investing
+#: model:ir.model.fields,help:investing.field_investing_tax_year__deferred_losses
+msgid ""
+"Losses not computable this year because homogeneous shares were bought "
+"within two months before or after the sale (art. 33.5.f LIRPF)."
+msgstr "Pérdidas no computables este año porque se compraron títulos homogéneos en los dos meses anteriores o posteriores a la venta (art. 33.5.f LIRPF)."
+
+#. module: investing
+#: model_terms:ir.ui.view,arch_db:investing.view_investing_company_form
+msgid "Market Data"
+msgstr "Datos de mercado"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_buy_sell_history__match_key
+#: model:ir.model.fields,field_description:investing.field_investing_dividend__match_key
+msgid "Match Key"
+msgstr "Clave de coincidencia"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_import_batch_line__message
+msgid "Message"
+msgstr "Mensaje"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_import_batch__name
+#: model:ir.model.fields,field_description:investing.field_investing_tax_scale__name
+#: model:ir.model.fields,field_description:investing.field_investing_tax_year__name
+msgid "Name"
+msgstr "Nombre"
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/models/import_batch.py:0
+msgid "Negative dividend (reversal): review manually."
+msgstr "Dividendo negativo (anulación): revísalo a mano."
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_dividend__net_amount
+msgid "Net Amount"
+msgstr "Importe neto"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_tax_year__net_gain
+msgid "Net Gain"
+msgstr "Ganancia neta"
+
+#. module: investing
+#: model:ir.model.fields,help:investing.field_investing_tax_year__other_savings_income
+msgid ""
+"Net positive capital income of the year taxed in the savings base "
+"(dividends, interest). Investments are stacked on top of it."
+msgstr "Rendimientos netos positivos del capital del año que tributan en la base del ahorro (dividendos, intereses). Las inversiones se suman encima."
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/models/import_batch.py:0
+msgid "No ISIN found in the document."
+msgstr "No se ha encontrado ningún ISIN en el documento."
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/models/import_batch.py:0
+msgid "No asset with this ISIN/symbol."
+msgstr "No hay ningún valor con este ISIN/símbolo."
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/models/company.py:0
+msgid "No listing found on Yahoo Finance for this ISIN."
+msgstr "No se ha encontrado este ISIN en Yahoo Finance."
 
 #. module: investing
 #. odoo-javascript
@@ -58,6 +979,623 @@ msgstr "Todo"
 msgid ""
 "No operations yet: import your broker statements to see how your capital "
 "evolves."
-msgstr ""
-"Todavía no hay operaciones: importa tus extractos del bróker para ver cómo "
-"evoluciona tu capital."
+msgstr "Todavía no hay operaciones: importa tus extractos del bróker para ver cómo evoluciona tu capital."
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/models/tax_scale.py:0
+msgid ""
+"No tax scale is configured for %(regime)s in %(year)s. Duplicate the "
+"previous year's scale in Investing > Configuration > Tax Scales and verify "
+"the rates against the official sources."
+msgstr "No hay escala de gravamen configurada para %(regime)s en %(year)s. Duplica la escala del año anterior en Inversiones > Configuración > Escalas de gravamen y comprueba los tipos con las fuentes oficiales."
+
+#. module: investing
+#: model:ir.model.fields.selection,name:investing.selection__investing_tax_scale__regime__non_resident
+#: model:ir.model.fields.selection,name:investing.selection__investing_tax_year__regime__non_resident
+msgid "Non resident - IRNR (no permanent establishment)"
+msgstr "No residente - IRNR (sin establecimiento permanente)"
+
+#. module: investing
+#: model:ir.model.fields.selection,name:investing.selection__investing_import_batch_line__op_type__unsupported
+#: model:ir.model.fields.selection,name:investing.selection__investing_import_batch_line__status__unsupported
+msgid "Not supported"
+msgstr "No soportado"
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/models/import_batch.py:0
+msgid "Nothing new to import: every operation is already registered."
+msgstr "No hay nada nuevo que importar: todas las operaciones ya están registradas."
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_portfolio__shares
+#: model:ir.model.fields,field_description:investing.field_investing_portfolio_sell_wizard__shares
+msgid "Number of Shares"
+msgstr "Número de títulos"
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/models/import_batch.py:0
+msgid ""
+"Older than sales already registered: FIFO results of those sales will not be"
+" recomputed."
+msgstr "Anterior a ventas ya registradas: el resultado FIFO de esas ventas no se recalculará."
+
+#. module: investing
+#: model:ir.model.fields,help:investing.field_investing_import_statement_wizard__attachment_ids
+msgid ""
+"One CSV transaction export and/or one PDF per operation. Several files can "
+"be uploaded at once."
+msgstr "Un CSV de exportación de transacciones y/o un PDF por operación. Se pueden subir varios ficheros a la vez."
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_import_batch_line__op_type
+msgid "Op Type"
+msgstr "Tipo de operación"
+
+#. module: investing
+#: model_terms:ir.ui.view,arch_db:investing.investing_import_batch_view_form
+msgid ""
+"Operations will be recorded in the portfolio and the FIFO history. Continue?"
+msgstr "Las operaciones se registrarán en la cartera y en el historial FIFO. ¿Continuar?"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_buy_sell_history__order_type
+msgid "Order Type"
+msgstr "Tipo de orden"
+
+#. module: investing
+#: model:ir.model.fields,help:investing.field_investing_buy_sell_history__source
+msgid "Origin of the record, e.g. 'trade_republic'."
+msgstr "Origen del registro, p. ej. 'trade_republic'."
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_import_batch__attachment_ids
+msgid "Original Files"
+msgstr "Ficheros originales"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_tax_year__other_savings_income
+msgid "Other Savings Income"
+msgstr "Otros rendimientos del ahorro"
+
+#. module: investing
+#: model_terms:ir.ui.view,arch_db:investing.investing_tax_year_view_form
+msgid "Parameters"
+msgstr "Parámetros"
+
+#. module: investing
+#: model:ir.actions.client,name:investing.investing_performance_action
+#: model:ir.ui.menu,name:investing.investing_performance_menu
+#: model_terms:ir.ui.view,arch_db:investing.view_portfolio_form
+msgid "Performance"
+msgstr "Rendimiento"
+
+#. module: investing
+#. odoo-javascript
+#: code:addons/investing/static/src/performance_chart/performance_chart.xml:0
+msgid "Period"
+msgstr "Periodo"
+
+#. module: investing
+#: model:ir.actions.act_window,name:investing.action_investing_portfolio
+#: model:ir.model.fields,field_description:investing.field_investing_portfolio_sell_wizard__portfolio_id
+#: model:ir.ui.menu,name:investing.menu_investing_portfolio
+msgid "Portfolio"
+msgstr "Cartera"
+
+#. module: investing
+#: model_terms:ir.ui.view,arch_db:investing.view_portfolio_form
+msgid "Position"
+msgstr "Posición"
+
+#. module: investing
+#: model:ir.model.fields.selection,name:investing.selection__investing_import_batch__state__preview
+#: model_terms:ir.ui.view,arch_db:investing.investing_import_statement_wizard_view_form
+msgid "Preview"
+msgstr "Vista previa"
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/models/import_batch.py:0
+msgid "Preview the file before importing it."
+msgstr "Haz la vista previa del fichero antes de importarlo."
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_import_batch_line__price
+#: model:ir.model.fields,field_description:investing.field_investing_portfolio_sell_wizard__price
+msgid "Price"
+msgstr "Precio"
+
+#. module: investing
+#: model:ir.actions.act_window,name:investing.action_investing_price_history
+#: model:ir.ui.menu,name:investing.menu_investing_price_history
+msgid "Price History"
+msgstr "Histórico de precios"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_buy_sell_history__price
+msgid "Price per Share"
+msgstr "Precio por título"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_portfolio__profit_loss
+msgid "Profit / Loss"
+msgstr "Ganancia / pérdida"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_portfolio__purchase_price
+msgid "Purchase Price"
+msgstr "Precio de compra"
+
+#. module: investing
+#: model:ir.actions.act_window,name:investing.investing_purchase_price_action
+#: model:ir.ui.menu,name:investing.investing_purchase_price_menu
+#: model_terms:ir.ui.view,arch_db:investing.investing_purchase_price_view_graph
+#: model_terms:ir.ui.view,arch_db:investing.investing_purchase_price_view_pivot
+msgid "Purchase Prices"
+msgstr "Precios de compra"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_portfolio__roi
+msgid "ROI (%)"
+msgstr "Rentabilidad (%)"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_tax_scale_line__rate
+msgid "Rate (%)"
+msgstr "Tipo (%)"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_buy_sell_history__realized_profit
+msgid "Realized Profit"
+msgstr "Ganancia realizada"
+
+#. module: investing
+#: model_terms:ir.ui.view,arch_db:investing.investing_import_batch_view_form
+msgid "Refresh Preview"
+msgstr "Actualizar vista previa"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_tax_scale__regime
+#: model:ir.model.fields,field_description:investing.field_investing_tax_year__regime
+msgid "Regime"
+msgstr "Régimen"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_buy_sell_history__remaining_shares
+msgid "Remaining Shares"
+msgstr "Títulos restantes"
+
+#. module: investing
+#: model_terms:ir.ui.view,arch_db:investing.investing_tax_year_view_form
+msgid "Reset to Draft"
+msgstr "Volver a borrador"
+
+#. module: investing
+#: model:ir.model.fields.selection,name:investing.selection__investing_tax_scale__regime__resident_common
+#: model:ir.model.fields.selection,name:investing.selection__investing_tax_year__regime__resident_common
+msgid "Resident - IRPF (common territory)"
+msgstr "Residente - IRPF (territorio común)"
+
+#. module: investing
+#: model_terms:ir.ui.view,arch_db:investing.investing_tax_year_view_form
+msgid "Result"
+msgstr "Resultado"
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/models/import_batch.py:0
+msgid "Row without date."
+msgstr "Fila sin fecha."
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_tax_year_line__history_id
+msgid "Sale"
+msgstr "Venta"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_tax_year_line__price
+msgid "Sale Price"
+msgstr "Precio de venta"
+
+#. module: investing
+#: model_terms:ir.ui.view,arch_db:investing.investing_tax_year_view_form
+msgid "Sales"
+msgstr "Ventas"
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/models/import_batch.py:0
+msgid "Same operation already registered from another source."
+msgstr "La misma operación ya está registrada desde otra fuente."
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/models/import_batch.py:0
+msgid "Same operation in another file of this upload."
+msgstr "La misma operación está en otro fichero de esta subida."
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/models/import_batch.py:0
+msgid "Saveback: bonus from the broker invested for you."
+msgstr "Saveback: bonificación del bróker invertida por ti."
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_buy_sell_history__savings_plan
+#: model:ir.model.fields,field_description:investing.field_investing_import_batch_line__savings_plan
+msgid "Savings Plan"
+msgstr "Plan de inversión"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_tax_scale_line__scale_id
+#: model:ir.model.fields,field_description:investing.field_investing_tax_year__scale_id
+msgid "Scale"
+msgstr "Escala"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_company__sector
+msgid "Sector"
+msgstr "Sector"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_import_batch_line__name
+#: model:ir.model.fields.selection,name:investing.selection__investing_company__asset_type__security
+msgid "Security"
+msgstr "Valor cotizado"
+
+#. module: investing
+#: model:ir.model.fields.selection,name:investing.selection__investing_buy_sell_history__order_type__sell
+#: model:ir.model.fields.selection,name:investing.selection__investing_import_batch_line__op_type__sell
+#: model_terms:ir.ui.view,arch_db:investing.buy_sell_history_search
+#: model_terms:ir.ui.view,arch_db:investing.view_portfolio_form
+msgid "Sell"
+msgstr "Venta"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_buy_sell_history__shares
+#: model:ir.model.fields,field_description:investing.field_investing_import_batch_line__shares
+#: model:ir.model.fields,field_description:investing.field_investing_tax_year_line__shares
+msgid "Shares"
+msgstr "Títulos"
+
+#. module: investing
+#: model_terms:ir.ui.view,arch_db:investing.investing_import_batch_view_form
+msgid ""
+"Some operations are older than sales already registered. The module does\n"
+"                        not recompute past FIFO sales yet: import statements in chronological order."
+msgstr "Algunas operaciones son anteriores a ventas ya registradas. El módulo todavía no recalcula ventas FIFO pasadas: importa los extractos en orden cronológico."
+
+#. module: investing
+#: model_terms:ir.ui.view,arch_db:investing.investing_tax_year_view_form
+msgid ""
+"Some sold assets are quoted in a currency other than EUR: gains are shown\n"
+"                        in their original currency and the estimate is not reliable."
+msgstr "Algunos valores vendidos cotizan en una divisa distinta del EUR: las ganancias se muestran en su divisa original y la estimación no es fiable."
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_buy_sell_history__source
+#: model:ir.model.fields,field_description:investing.field_investing_dividend__source
+msgid "Source"
+msgstr "Origen"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_import_batch__state
+#: model:ir.model.fields,field_description:investing.field_investing_tax_year__state
+msgid "State"
+msgstr "Estado"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_import_batch_line__status
+msgid "Status"
+msgstr "Estado"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_import_batch__summary
+msgid "Summary"
+msgstr "Resumen"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_buy_sell_history__document_id
+#: model:ir.model.fields,field_description:investing.field_investing_dividend__document_id
+msgid "Supporting Document"
+msgstr "Justificante"
+
+#. module: investing
+#: model:ir.actions.server,name:investing.action_server_sync_all
+msgid "Sync All Companies"
+msgstr "Sincronizar todos los valores"
+
+#. module: investing
+#: model_terms:ir.ui.view,arch_db:investing.view_investing_company_form
+msgid "Sync Data"
+msgstr "Sincronizar datos"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_import_batch_line__tax
+msgid "Tax"
+msgstr "Impuesto"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_tax_year__tax_attributable
+msgid "Tax Due for Investments"
+msgstr "Impuesto por las inversiones"
+
+#. module: investing
+#: model:ir.actions.act_window,name:investing.investing_tax_scale_action
+#: model:ir.ui.menu,name:investing.investing_tax_scale_menu
+msgid "Tax Scales"
+msgstr "Escalas de gravamen"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_tax_year_line__tax_year_id
+msgid "Tax Year"
+msgstr "Ejercicio fiscal"
+
+#. module: investing
+#: model:ir.model.fields,help:investing.field_investing_dividend__withholding_tax
+msgid ""
+"Tax withheld at source. Foreign withholding may be deductible for "
+"international double taxation (art. 80 LIRPF)."
+msgstr "Retención en origen. La retención extranjera puede ser deducible por doble imposición internacional (art. 80 LIRPF)."
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_tax_year__taxable_base
+msgid "Taxable Base"
+msgstr "Base liquidable"
+
+#. module: investing
+#: model:ir.ui.menu,name:investing.investing_menu_tax
+msgid "Taxes"
+msgstr "Impuestos"
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/models/import_batch.py:0
+msgid "The PDF could not be read: %s"
+msgstr "No se ha podido leer el PDF: %s"
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/models/import_batch.py:0
+msgid "The PDF is password protected."
+msgstr "El PDF está protegido con contraseña."
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/models/import_batch.py:0
+msgid "The batch has no file."
+msgstr "El lote no tiene ningún fichero."
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/models/import_batch.py:0
+msgid "The file has no rows."
+msgstr "El fichero no tiene filas."
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/models/import_batch.py:0
+msgid "The file is empty or has no header."
+msgstr "El fichero está vacío o no tiene cabecera."
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/models/tax_scale.py:0
+msgid "The first bracket of a tax scale must start at 0."
+msgstr "El primer tramo de una escala de gravamen debe empezar en 0."
+
+#. module: investing
+#: model:ir.model.constraint,message:investing.constraint_investing_tax_scale_line_lower_positive
+msgid "The lower bound cannot be negative."
+msgstr "El límite inferior no puede ser negativo."
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/models/portfolio.py:0
+msgid "The number of shares to sell must be positive."
+msgstr "El número de títulos a vender debe ser positivo."
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/models/import_batch.py:0
+msgid "The operation date was not found."
+msgstr "No se ha encontrado la fecha de la operación."
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/models/import_batch.py:0
+msgid "The position row (quantity, price, amount) was not found."
+msgstr "No se ha encontrado la fila de la posición (cantidad, precio, importe)."
+
+#. module: investing
+#: model:ir.model.constraint,message:investing.constraint_investing_tax_scale_line_rate_range
+msgid "The rate must be between 0 and 100."
+msgstr "El tipo debe estar entre 0 y 100."
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/models/portfolio.py:0
+msgid "The sale price cannot be negative."
+msgstr "El precio de venta no puede ser negativo."
+
+#. module: investing
+#: model:ir.model.constraint,message:investing.constraint_investing_tax_scale_regime_year_uniq
+msgid "There is already a tax scale for this regime and fiscal year."
+msgstr "Ya existe una escala de gravamen para este régimen y ejercicio."
+
+#. module: investing
+#: model:ir.model.constraint,message:investing.constraint_investing_tax_year_year_regime_uniq
+msgid "There is already an estimation for this fiscal year and regime."
+msgstr "Ya existe una estimación para este ejercicio y régimen."
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/models/import_batch.py:0
+msgid "There is no position of %(asset)s to sell."
+msgstr "No hay ninguna posición de %(asset)s que vender."
+
+#. module: investing
+#: model:ir.model.constraint,message:investing.constraint_investing_dividend_source_external_uniq
+msgid "This broker dividend has already been imported."
+msgstr "Este dividendo del bróker ya se ha importado."
+
+#. module: investing
+#: model:ir.model.constraint,message:investing.constraint_investing_buy_sell_history_source_external_uniq
+msgid "This broker operation has already been imported."
+msgstr "Esta operación del bróker ya se ha importado."
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/models/import_batch.py:0
+msgid "This is not a Trade Republic document."
+msgstr "Este documento no es de Trade Republic."
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/models/import_batch.py:0
+msgid "This is not a Trade Republic transaction export. Missing columns: %s"
+msgstr "Esto no es una exportación de transacciones de Trade Republic. Faltan columnas: %s"
+
+#. module: investing
+#: model:ir.model.fields,help:investing.field_investing_tax_year__nonresident_exempt
+msgid ""
+"Tick if the gains are exempt in Spain (e.g. residents of an EU/EEA State or "
+"a double taxation treaty assigning taxation to the residence State)."
+msgstr "Márcalo si las ganancias están exentas en España (p. ej. residentes en otro Estado de la UE/EEE o un convenio de doble imposición que atribuye la tributación al Estado de residencia)."
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_company__ticker
+msgid "Ticker"
+msgstr "Ticker"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_company__ticker_note
+msgid "Ticker Note"
+msgstr "Nota del ticker"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_company__ticker_state
+msgid "Ticker State"
+msgstr "Estado del ticker"
+
+#. module: investing
+#: model:ir.model.fields.selection,name:investing.selection__investing_import_batch_line__status__new
+msgid "To import"
+msgstr "Por importar"
+
+#. module: investing
+#: model:ir.model.fields.selection,name:investing.selection__investing_company__ticker_state__pending
+msgid "To resolve"
+msgstr "Por resolver"
+
+#. module: investing
+#: model:ir.model.fields.selection,name:investing.selection__investing_company__ticker_state__review
+msgid "To review"
+msgstr "Por revisar"
+
+#. module: investing
+#: model_terms:ir.ui.view,arch_db:investing.investing_dividend_view_list
+#: model_terms:ir.ui.view,arch_db:investing.investing_import_batch_view_form
+#: model_terms:ir.ui.view,arch_db:investing.investing_tax_year_view_form
+#: model_terms:ir.ui.view,arch_db:investing.investing_tax_year_view_list
+msgid "Total"
+msgstr "Total"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_tax_year__total_gains
+msgid "Total Gains"
+msgstr "Ganancias totales"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_tax_year__total_losses
+msgid "Total Losses"
+msgstr "Pérdidas totales"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_tax_year__tax_total
+msgid "Total Savings Tax"
+msgstr "Impuesto total del ahorro"
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/models/import_batch.py:0
+msgid "Trade without shares."
+msgstr "Operación sin títulos."
+
+#. module: investing
+#: model:ir.model.fields.selection,name:investing.selection__investing_import_batch_line__status__unknown_asset
+msgid "Unknown asset"
+msgstr "Valor desconocido"
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/models/import_batch.py:0
+msgid "Unknown asset identifier."
+msgstr "Identificador de valor desconocido."
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/models/import_batch.py:0
+msgid "Unknown document type (not a buy, sale or dividend)."
+msgstr "Tipo de documento desconocido (no es una compra, venta ni dividendo)."
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/models/import_batch.py:0
+msgid "Unrecognized date: %s"
+msgstr "Fecha no reconocida: %s"
+
+#. module: investing
+#: model_terms:ir.ui.view,arch_db:investing.investing_import_statement_wizard_view_form
+msgid ""
+"Upload the CSV transaction export (Profile → Statements → Transaction export,\n"
+"                    any period) and/or the PDF of each operation. Operations repeated between\n"
+"                    files are detected. Nothing is recorded until you confirm the preview."
+msgstr "Sube la exportación de transacciones en CSV (Perfil → Extractos → Exportar transacciones, cualquier periodo) y/o el PDF de cada operación. Se detectan las operaciones repetidas entre ficheros. No se guarda nada hasta que confirmes la vista previa."
+
+#. module: investing
+#: model_terms:ir.ui.view,arch_db:investing.investing_import_batch_view_list
+msgid "Uploaded"
+msgstr "Subido"
+
+#. module: investing
+#: model_terms:ir.actions.act_window,help:investing.investing_import_batch_action
+msgid "Use Investing &gt; Import &gt; Import Statement to upload a CSV."
+msgstr "Usa Inversiones &gt; Importar &gt; Importar extracto para subir un CSV."
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_price_history__volume
+msgid "Volume"
+msgstr "Volumen"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_dividend__withholding_tax
+msgid "Withholding Tax"
+msgstr "Retención"
+
+#. module: investing
+#: model:ir.model,name:investing.model_investing_portfolio_sell_wizard
+msgid "Wizard in portfolio for sell action"
+msgstr "Asistente de venta de la cartera"
+
+#. module: investing
+#: model_terms:ir.ui.view,arch_db:investing.buy_sell_history_search
+#: model_terms:ir.ui.view,arch_db:investing.investing_dividend_view_search
+msgid "Year"
+msgstr "Año"
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/models/portfolio.py:0
+msgid ""
+"You cannot sell %(shares)s shares of %(asset)s: only %(available)s were held"
+" on that date."
+msgstr "No puedes vender %(shares)s títulos de %(asset)s: en esa fecha solo tenías %(available)s."
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_portfolio__date
+msgid "date time"
+msgstr "fecha y hora"

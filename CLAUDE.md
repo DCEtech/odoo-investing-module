@@ -95,7 +95,12 @@ No mezcles fases en un mismo PR.
 
 ## 5. Convenciones (resumen OCA)
 
-- Código, nombres y docstrings en **inglés**; textos de UI en inglés + `i18n/es.po`.
+- Código, nombres y docstrings en **inglés**; textos de UI en inglés + traducción en
+  `i18n/es.po` (el módulo está en inglés y español). Al añadir o cambiar textos:
+  `odoo-bin i18n export -c <conf> -d <bd> -l pot -o i18n/investing.pot investing`,
+  traduce las entradas nuevas en `es.po` y ejecuta `tests/test_i18n.py` con es_ES cargado.
+  Los parsers (`services/importers`) no traducen: sus mensajes se traducen en
+  `investing.import.batch._localize_message`; si añades uno, añádelo allí también.
 - Orden en la clase: atributos privados → `_default_*` → campos → `_compute_*` →
   constraints/onchange → CRUD → `action_*` → `_metodos_negocio`.
 - `string=` solo si difiere del nombre autogenerado (pylint-odoo W8113).
