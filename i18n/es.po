@@ -65,6 +65,12 @@ msgid "%s files"
 msgstr "%s ficheros"
 
 #. module: investing
+#. odoo-javascript
+#: code:addons/investing/static/src/performance_chart/performance_chart.xml:0
+msgid "(Kraken)"
+msgstr "(Kraken)"
+
+#. module: investing
 #. odoo-python
 #: code:addons/investing/models/import_batch.py:0
 msgid "(cash, ignored)"
@@ -817,6 +823,11 @@ msgid "Investing User"
 msgstr "Usuario de inversiones"
 
 #. module: investing
+#: model:ir.actions.server,name:investing.ir_cron_refresh_prices_ir_actions_server
+msgid "Investing: Refresh Prices"
+msgstr "Inversiones: actualizar precios"
+
+#. module: investing
 #: model:ir.actions.server,name:investing.ir_cron_resolve_tickers_ir_actions_server
 msgid "Investing: Resolve Tickers and Sync New Assets"
 msgstr "Inversiones: buscar tickers y sincronizar valores nuevos"
@@ -882,6 +893,30 @@ msgid "Line"
 msgstr "Línea"
 
 #. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_company__live_symbol
+#: model:ir.model.fields,field_description:investing.field_investing_portfolio__live_symbol
+msgid "Live Symbol"
+msgstr "Par en tiempo real"
+
+#. module: investing
+#. odoo-javascript
+#: code:addons/investing/static/src/live_price/live_metric_field.js:0
+msgid "Live metric"
+msgstr "Métrica en tiempo real"
+
+#. module: investing
+#. odoo-javascript
+#: code:addons/investing/static/src/performance_chart/performance_chart.xml:0
+msgid "Live price"
+msgstr "Precio en vivo"
+
+#. module: investing
+#. odoo-javascript
+#: code:addons/investing/static/src/performance_chart/performance_chart.xml:0
+msgid "Live price not available: showing the last stored price."
+msgstr "Precio en vivo no disponible: se muestra el último precio guardado."
+
+#. module: investing
 #. odoo-python
 #: code:addons/investing/models/company.py:0
 msgid "Lookup failed, will retry: %s"
@@ -913,6 +948,19 @@ msgstr "Pérdidas no computables este año porque se compraron títulos homogén
 #: model_terms:ir.ui.view,arch_db:investing.view_investing_company_form
 msgid "Market Data"
 msgstr "Datos de mercado"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_portfolio__market_price
+msgid "Market Price"
+msgstr "Precio de mercado"
+
+#. module: investing
+#: model:ir.model.fields,help:investing.field_investing_company__live_symbol
+#: model:ir.model.fields,help:investing.field_investing_portfolio__live_symbol
+msgid ""
+"Market pair shown with a real-time price on screen (crypto only), e.g. "
+"BTC/EUR. Display only: taxes always use your execution prices."
+msgstr "Par de mercado que se muestra con precio en tiempo real (solo cripto), p. ej. BTC/EUR. Solo para visualizar: los impuestos usan siempre tus precios de ejecución."
 
 #. module: investing
 #: model:ir.model.fields,field_description:investing.field_investing_buy_sell_history__match_key
@@ -1146,6 +1194,12 @@ msgstr "Rentabilidad (%)"
 #: model:ir.model.fields,field_description:investing.field_investing_tax_scale_line__rate
 msgid "Rate (%)"
 msgstr "Tipo (%)"
+
+#. module: investing
+#. odoo-javascript
+#: code:addons/investing/static/src/live_price/live_metric_field.js:0
+msgid "Real-time price (Kraken)"
+msgstr "Precio en tiempo real (Kraken)"
 
 #. module: investing
 #: model:ir.model.fields,field_description:investing.field_investing_buy_sell_history__realized_profit

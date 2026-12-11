@@ -41,6 +41,10 @@ class PerformanceSeries:
     days: list[date] = field(default_factory=list)
     contributed: list[float] = field(default_factory=list)
     invested: list[float] = field(default_factory=list)
+    # State on the last day: shares held and the price each one was valued at.
+    # Lets a live price replace that valuation without recomputing the series.
+    holdings: dict[int, float] = field(default_factory=dict)
+    prices: dict[int, float] = field(default_factory=dict)
 
 
 def build_series(
@@ -91,16 +95,20 @@ def build_series(
                 last_trade[move.asset_id] = move.price
 
         market_value = 0.0
+        valued_at: dict[int, float] = {}
         for asset, shares in holdings.items():
             if not shares:
                 continue
             days, values = closes.get(asset, ([], []))
             position = bisect_right(days, day)
             price = values[position - 1] if position else last_trade.get(asset, 0.0)
+            valued_at[asset] = price
             market_value += shares * price
 
         series.days.append(day)
         series.contributed.append(round(contributed, 2))
         series.invested.append(round(market_value + cash, 2))
         day += timedelta(days=1)
+    series.holdings = {asset: shares for asset, shares in holdings.items() if shares}
+    series.prices = valued_at
     return series

@@ -35,6 +35,19 @@
                     </t>
                 </div>
             </div>
+            <div t-if="livePositions.length" class="o_investing_live_status small text-muted mb-2">
+                <span t-attf-class="o_investing_live_dot d-inline-block me-1 {{isLive ? 'is-live' : ''}}"/>
+                <t t-if="isLive">
+                    <span>Live price</span>
+                    <t t-foreach="livePositions" t-as="pos" t-key="pos.symbol">
+                        <span t-if="pos.live" class="ms-2 fw-bold text-body">
+                            <t t-esc="pos.asset"/> <t t-esc="money(pos.live)"/>
+                        </span>
+                    </t>
+                    <span class="ms-2">(Kraken)</span>
+                </t>
+                <span t-else="">Live price not available: showing the last stored price.</span>
+            </div>
             <div t-if="isEmpty" class="alert alert-info">
                 No operations yet: import your broker statements to see how your capital evolves.
             </div>

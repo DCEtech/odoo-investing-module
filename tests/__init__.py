@@ -9,3 +9,4 @@ from . import (
 from . import test_ticker_resolution
 from . import test_performance
 from . import test_i18n
+from . import test_live_price

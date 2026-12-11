@@ -7,8 +7,8 @@
                 <form>
                     <group>
                         <field name="portfolio_id" invisible="1"/>
-                        <field name="available_shares"/>
-                        <field name="shares"/>
+                        <field name="available_shares" options="{'digits': [16, 8], 'minDigits': 2}"/>
+                        <field name="shares" options="{'digits': [16, 8], 'minDigits': 2}"/>
                         <field name="price"/>
                         <field name="date"/>
                     </group>

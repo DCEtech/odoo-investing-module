@@ -67,6 +67,13 @@ tests/                 test_tax_engine, test_fifo, test_tax_year
    (venta), art. 35 LIRPF; ya entran en el `realized_profit` del FIFO.
 7. Toda cifra fiscal mostrada al usuario es **estimación orientativa**, nunca asesoramiento.
    Mantén los avisos de la vista.
+8. **Precio en tiempo real** (`static/src/live_price/`): solo cripto en EUR, canal público
+   de Kraken `wss://ws.kraken.com/v2` (sin cuenta ni claves), abierto **desde el navegador**.
+   Es solo visual: nunca se guarda ni toca el FIFO/impuestos. Reglas de seguridad: URL fija
+   en código, cero librerías de terceros (WebSocket nativo), mensajes validados
+   (`parseTickerMessage`: canal, símbolo pedido, número finito > 0) y descartados si saltan
+   más de un 25 % sobre el precio guardado (primer valor) o un 10 % sobre el anterior.
+   Lo persistido viene del cron "Investing: Refresh Prices" (cada 15 min, Yahoo).
 
 ### Limitaciones conocidas (documentadas a propósito, no "arreglarlas" sin plan)
 

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="investing.LiveMetricField">
+        <span t-if="livePrice" t-attf-class="o_investing_live_value {{signClass}}" t-att-title="title">
+            <span class="o_investing_live_dot d-inline-block is-live me-1"/>
+            <t t-esc="formattedValue"/>
+        </span>
+        <span t-else="" t-esc="formattedValue"/>
+    </t>
+</templates>

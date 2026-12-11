@@ -18,5 +18,14 @@
             <field name="interval_type">hours</field>
             <field name="active">True</field>
         </record>
+        <record id="ir_cron_refresh_prices" model="ir.cron">
+            <field name="name">Investing: Refresh Prices</field>
+            <field name="model_id" ref="model_investing_company"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_refresh_prices()</field>
+            <field name="interval_number">15</field>
+            <field name="interval_type">minutes</field>
+            <field name="active">True</field>
+        </record>
     </data>
 </odoo>

@@ -1,0 +1,19 @@
+.o_investing_live_dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: $gray-500;
+    vertical-align: middle;
+
+    &.is-live {
+        background: #008a17;
+        animation: o_investing_live_pulse 2s ease-in-out infinite;
+    }
+}
+
+@keyframes o_investing_live_pulse {
+    50% {
+        opacity: 0.35;
+    }
+}

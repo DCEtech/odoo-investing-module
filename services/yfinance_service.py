@@ -41,6 +41,13 @@ class YFinanceService:
             _logger.error("YFinance price error for %s: %s", ticker, e)
             return 0.0
 
+    def get_last_price(self, ticker: str) -> float:
+        """Latest traded price, light call (no company profile). Raises on failure."""
+        price = self._client().Ticker(ticker).fast_info["lastPrice"]
+        if not price or price != price or price <= 0:  # None, 0, NaN or negative
+            raise ValueError(f"No valid last price for ticker: {ticker}")
+        return float(price)
+
     def get_price_history(self, ticker: str, period: str = "1y", start=None):
         """Daily history: since ``start`` (a date) when given, else for ``period``."""
         try:

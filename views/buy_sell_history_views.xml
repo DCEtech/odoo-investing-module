@@ -8,12 +8,12 @@
                     <field name="company_id"/>
                     <field name="date"/>
                     <field name="order_type"/>
-                    <field name="shares"/>
+                    <field name="shares" options="{'digits': [16, 8], 'minDigits': 2}"/>
                     <field name="price"/>
                     <field name="fee" optional="show"/>
                     <field name="savings_plan" optional="show"/>
                     <field name="document_id" optional="show"/>
-                    <field name="remaining_shares"/>
+                    <field name="remaining_shares" options="{'digits': [16, 8], 'minDigits': 2}"/>
                     <field name="realized_profit"/>
                 </list>
             </field>
@@ -28,9 +28,9 @@
                             <field name="company_id"/>
                             <field name="date"/>
                             <field name="order_type"/>
-                            <field name="shares"/>
+                            <field name="shares" options="{'digits': [16, 8], 'minDigits': 2}"/>
                             <field name="price"/>
-                            <field name="remaining_shares"/>
+                            <field name="remaining_shares" options="{'digits': [16, 8], 'minDigits': 2}"/>
                             <field name="realized_profit"/>
                             <field name="fee"/>
                             <field name="savings_plan"/>
