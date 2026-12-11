@@ -134,7 +134,9 @@ class InvestingImportBatch(models.Model):
                     "message": self.env._("Already imported (detected while importing)."),
                 })
         self.state = "done"
-        if self.line_ids.company_id.filtered(lambda asset: asset.ticker_state == "pending"):
+        if self.line_ids.company_id.filtered(
+            lambda asset: asset.ticker_state == "pending" or not asset.last_update
+        ):
             # Resolve tickers and sync prices in the background, as soon as possible.
             cron = self.env.ref("investing.ir_cron_resolve_tickers", raise_if_not_found=False)
             if cron:
