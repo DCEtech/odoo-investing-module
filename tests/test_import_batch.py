@@ -61,8 +61,9 @@ class TestImportBatch(TransactionCase):
         second = self._preview()
         self.assertEqual(second.count_new, 0)
         self.assertEqual(second.count_duplicate, 5)
-        with self.assertRaises(UserError):
-            second.action_import()  # nothing to import -> button hidden; still guarded
+        second.action_import()  # nothing new: no error, nothing written
+        self.assertEqual(second.state, "preview")
+        self.assertIn("Nothing new", second.summary)
         self.assertEqual(History.search_count([]), before)
 
     def test_unknown_asset_when_creation_disabled(self):
@@ -152,3 +153,20 @@ class TestImportBatch(TransactionCase):
             ("bitcoin.pdf", pdf_samples.to_pdf(pdf_samples.CRYPTO_BUY_BTC)),
         ])
         self.assertEqual(again.line_ids.status, "duplicate")
+
+    def test_same_pdf_previewed_twice_and_imported_twice(self):
+        # Both previews were made before any import: both lines look new.
+        btc_pdf = pdf_samples.to_pdf(pdf_samples.CRYPTO_BUY_BTC)
+        first = self._preview(files=[("a.pdf", btc_pdf)])
+        second = self._preview(files=[("b.pdf", btc_pdf)])
+        self.assertEqual((first.count_new, second.count_new), (1, 1))
+        first.action_import()
+        second.action_import()  # re-checked at import time: no crash, no duplicate
+        self.assertEqual(second.count_duplicate, 1)
+        self.assertEqual(second.count_imported, 0)
+        self.assertEqual(
+            self.env["investing.buy.sell.history"].search_count(
+                [("external_id", "=", "pdf:c0c0-0005")]
+            ),
+            1,
+        )

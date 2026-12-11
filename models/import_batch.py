@@ -4,6 +4,8 @@ import logging
 from datetime import timedelta
 from pathlib import PurePath
 
+import psycopg2
+
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
@@ -102,11 +104,19 @@ class InvestingImportBatch(models.Model):
         self.ensure_one()
         if self.state != "preview":
             raise UserError(self.env._("Preview the file before importing it."))
+        # The preview may be outdated: the same file may have been imported from
+        # another batch since. Check again against the database right now.
+        self._parse()
         to_import = self.line_ids.filtered(lambda line: line.status == "new").sorted(
             key=lambda line: (line.date, OP_ORDER.get(line.op_type, 9), line.id)
         )
         if not to_import:
-            raise UserError(self.env._("There is nothing new to import in this file."))
+            # Not an error: the refreshed preview shows every line as already imported.
+            self.summary = "\n".join([
+                self.summary or "",
+                self.env._("Nothing new to import: every operation is already registered."),
+            ])
+            return True
         for line in to_import:
             try:
                 # One savepoint per line: a failing sale does not undo the rest.
@@ -115,6 +125,14 @@ class InvestingImportBatch(models.Model):
             except (UserError, ValidationError) as error:
                 self.env.invalidate_all()  # drop cache values of the rolled-back line
                 line.write({"status": "error", "message": str(error)})
+            except psycopg2.IntegrityError:
+                # Safety net: imported at the same moment by another batch or user.
+                # The unique (source, external_id) constraint protects the data.
+                self.env.invalidate_all()
+                line.write({
+                    "status": "duplicate",
+                    "message": self.env._("Already imported (detected while importing)."),
+                })
         self.state = "done"
         if self.line_ids.company_id.filtered(lambda asset: asset.ticker_state == "pending"):
             # Resolve tickers and sync prices in the background, as soon as possible.
