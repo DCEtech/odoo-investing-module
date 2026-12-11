@@ -51,8 +51,18 @@ class InvestingPerformance(models.AbstractModel):
             prices.setdefault(row["company_id"][0], []).append((row["date"], row["close_price"]))
 
         series = build_series(movements, prices, fields.Date.context_today(self))
+        # Positions the browser may revalue with a live price (crypto only).
+        live = []
+        assets = self.env["investing.company"].browse(list(series.holdings))
+        for asset in assets.filtered("live_symbol"):
+            live.append({
+                "symbol": asset.live_symbol,
+                "shares": series.holdings[asset.id],
+                "price": series.prices.get(asset.id, 0.0),
+            })
         return {
             "days": [fields.Date.to_string(day) for day in series.days],
             "contributed": series.contributed,
             "invested": series.invested,
+            "live": live,
         }

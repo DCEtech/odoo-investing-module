@@ -6,11 +6,13 @@
             <field name="arch" type="xml">
                 <list decoration-success="profit_loss > 0" decoration-danger="profit_loss &lt; 0">
                     <field name="company_id"/>
-                    <field name="shares"/>
+                    <field name="shares" options="{'digits': [16, 8], 'minDigits': 2}"/>
                     <field name="purchase_price"/>
-                    <field name="current_value"/>
-                    <field name="profit_loss"/>
-                    <field name="roi"/>
+                    <field name="live_symbol" column_invisible="1"/>
+                    <field name="market_price" column_invisible="1"/>
+                    <field name="current_value" widget="investing_live_metric" options="{'metric': 'value'}"/>
+                    <field name="profit_loss" widget="investing_live_metric" options="{'metric': 'profit'}"/>
+                    <field name="roi" widget="investing_live_metric" options="{'metric': 'roi'}"/>
                 </list>
             </field>
         </record>
@@ -25,7 +27,7 @@
                     <sheet>
                         <group string="Position">
                             <field name="company_id"/>
-                            <field name="shares"/>
+                            <field name="shares" options="{'digits': [16, 8], 'minDigits': 2}"/>
                             <field name="purchase_price"/>
                             <field name='date'/>
                         </group>

@@ -1,10 +1,16 @@
 from odoo import models, fields, api
 import logging
+import re
 from datetime import timedelta
 from ..services.ticker_resolver import choose_ticker
 from ..services.yfinance_service import YFinanceService
 
 _logger = logging.getLogger(__name__)
+
+# Live prices come from Kraken's public market data, quoted in EUR. Anything
+# that is not a plain symbol is never sent to the browser as a subscription.
+LIVE_QUOTE = "EUR"
+LIVE_SYMBOL_RE = re.compile(r"^[A-Z0-9]{2,10}$")
 
 class InvestingCompany(models.Model):
     _name = 'investing.company'
@@ -40,11 +46,27 @@ class InvestingCompany(models.Model):
     currency = fields.Char(string="Currency")
     current_price = fields.Float(string="Current Price")
     last_update = fields.Datetime(string="Last Update")
+    live_symbol = fields.Char(
+        compute="_compute_live_symbol",
+        help="Market pair shown with a real-time price on screen (crypto only), "
+        "e.g. BTC/EUR. Display only: taxes always use your execution prices.",
+    )
 
     _isin_uniq = models.Constraint("UNIQUE (isin)", "Another asset already has this ISIN.")
     _crypto_symbol_uniq = models.Constraint(
         "UNIQUE (crypto_symbol)", "Another asset already has this crypto symbol."
     )
+
+    @api.depends("asset_type", "crypto_symbol", "currency")
+    def _compute_live_symbol(self):
+        for asset in self:
+            symbol = (asset.crypto_symbol or "").strip().upper()
+            eligible = (
+                asset.asset_type == "crypto"
+                and LIVE_SYMBOL_RE.match(symbol)
+                and asset.currency in (False, "", LIVE_QUOTE)
+            )
+            asset.live_symbol = f"{symbol}/{LIVE_QUOTE}" if eligible else False
 
     def action_sync_data(self):
         service = YFinanceService()
@@ -139,6 +161,33 @@ class InvestingCompany(models.Model):
                 self.env.invalidate_all()
                 _logger.warning("Ticker/price sync failed for %s: %s", asset.display_name, error)
                 asset.ticker_note = self.env._("Lookup failed, will retry: %s", error)
+
+    @api.model
+    def _cron_refresh_prices(self) -> None:
+        """Frequent, light refresh: last price + today's point of the history.
+
+        Only assets already synced once (valid ticker, history in place); the
+        full history is still rebuilt by the daily sync. One failing asset
+        does not stop the others.
+        """
+        service = YFinanceService()
+        History = self.env["investing.price.history"]
+        today = fields.Date.context_today(self)
+        for asset in self.search([("ticker_state", "!=", "pending"), ("last_update", "!=", False)]):
+            try:
+                with self.env.cr.savepoint():
+                    price = service.get_last_price(asset.ticker)
+                    asset.write({"current_price": price, "last_update": fields.Datetime.now()})
+                    point = History.search(
+                        [("company_id", "=", asset.id), ("date", "=", today)], limit=1
+                    )
+                    if point:
+                        point.close_price = price
+                    else:
+                        History.create({"company_id": asset.id, "date": today, "close_price": price})
+            except Exception as error:  # network/Yahoo errors: keep last price, retry next run
+                self.env.invalidate_all()
+                _logger.warning("Price refresh failed for %s: %s", asset.display_name, error)
 
     @api.model
     def action_sync_all_companies(self): 

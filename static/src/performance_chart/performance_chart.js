@@ -29,16 +29,59 @@ export class PerformanceChart extends Component {
         ];
         this.colors = { contributed: CONTRIBUTED_COLOR, invested: INVESTED_COLOR };
         this.chart = null;
+        const liveService = useService("investing_live_prices");
+        this.live = useState(liveService.state);
         onWillStart(async () => {
             await loadBundle("web.chartjs_lib");
             this.series = await this.orm.call("investing.performance", "get_series", []);
         });
         useEffect(
             () => {
+                const stops = this.series.live.map((pos) => liveService.subscribe(pos.symbol, pos.price));
+                return () => stops.forEach((stop) => stop());
+            },
+            () => []
+        );
+        useEffect(
+            () => {
                 this.renderChart();
                 return () => this.chart?.destroy();
             },
             () => [this.state.period]
+        );
+        // Live price: move only the last point, without rebuilding the chart.
+        useEffect(
+            (delta) => {
+                const dataset = this.chart?.data.datasets[1];
+                if (!dataset?.data.length) {
+                    return;
+                }
+                const last = this.series.invested.length - 1;
+                dataset.data[dataset.data.length - 1] = this.series.invested[last] + delta;
+                this.chart.update("none");
+            },
+            () => [this.liveDelta]
+        );
+    }
+
+    /** Crypto positions with their live price, when one has arrived. */
+    get livePositions() {
+        return this.series.live.map((pos) => ({
+            ...pos,
+            asset: pos.symbol.split("/")[0],
+            live: this.live.prices[pos.symbol]?.price || null,
+        }));
+    }
+
+    get isLive() {
+        return this.live.status === "live" && this.livePositions.some((pos) => pos.live);
+    }
+
+    /** Change of today's invested capital when valued at live prices. */
+    get liveDelta() {
+        return this.livePositions.reduce(
+            (total, pos) => total + (pos.live ? pos.shares * (pos.live - pos.price) : 0),
+            0
         );
     }
 
@@ -55,10 +98,14 @@ export class PerformanceChart extends Component {
             const cutoff = deserializeDate(days[days.length - 1]).minus({ months: period.months });
             start = Math.max(0, days.findIndex((day) => deserializeDate(day) >= cutoff));
         }
+        const visibleInvested = invested.slice(start);
+        if (visibleInvested.length) {
+            visibleInvested[visibleInvested.length - 1] += this.liveDelta;
+        }
         return {
             days: days.slice(start),
             contributed: contributed.slice(start),
-            invested: invested.slice(start),
+            invested: visibleInvested,
         };
     }
 
@@ -66,10 +113,11 @@ export class PerformanceChart extends Component {
     get summary() {
         const { contributed, invested } = this.series;
         const last = contributed.length - 1;
-        const diff = last >= 0 ? invested[last] - contributed[last] : 0;
+        const current = last >= 0 ? invested[last] + this.liveDelta : 0;
+        const diff = last >= 0 ? current - contributed[last] : 0;
         return {
             contributed: last >= 0 ? contributed[last] : 0,
-            invested: last >= 0 ? invested[last] : 0,
+            invested: current,
             diff,
             percent: last >= 0 && contributed[last] ? (diff / contributed[last]) * 100 : 0,
         };

@@ -86,7 +86,7 @@
                                 <list decoration-danger="computable_gain &lt; 0">
                                     <field name="date" />
                                     <field name="company_id" />
-                                    <field name="shares" />
+                                    <field name="shares" options="{'digits': [16, 8], 'minDigits': 2}"/>
                                     <field name="price" />
                                     <field name="gain" sum="Total" />
                                     <field name="deferred_loss" sum="Total" />

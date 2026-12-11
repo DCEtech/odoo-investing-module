@@ -16,6 +16,9 @@ class Portfolio(models.Model):
     current_value = fields.Float(string='Current Value', compute='_compute_current_value')
     profit_loss = fields.Float(string='Profit / Loss', compute='_compute_profit_loss')
     roi = fields.Float(string='ROI (%)', compute='_compute_roi', digits=(10, 2))
+    # Read by the list's live widgets (crypto valued with the real-time price).
+    live_symbol = fields.Char(related='company_id.live_symbol')
+    market_price = fields.Float(related='company_id.current_price', string='Market Price')
 
     @api.model_create_multi
     def create(self, vals_list):

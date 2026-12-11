@@ -107,7 +107,7 @@
                             <field name="isin" />
                             <field name="crypto_symbol" optional="show" />
                             <field name="name" />
-                            <field name="shares" />
+                            <field name="shares" options="{'digits': [16, 8], 'minDigits': 2}"/>
                             <field name="price" />
                             <field name="amount" sum="Total" />
                             <field name="fee" sum="Total" />
