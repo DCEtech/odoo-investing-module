@@ -72,6 +72,22 @@ Validated with synthetic files and public reference documents. **Pending: valida
 with anonymized real exports of this account** (CSV `type` values for savings plans,
 current PDF layout).
 
+## Performance chart
+
+Investing > Performance: two lines over time, as in the classic "money left in the
+bank vs money invested" chart.
+
+- **Contributed capital** (green): money you have put into the investment pot. A buy
+  is paid first with the cash left by sales and dividends; only the rest is new
+  money. It never goes down nor below zero: the money set aside for investing stays
+  there.
+- **Invested capital** (orange): market value of what you hold plus that cash, so a
+  sale does not make the line drop.
+
+The difference is what investing has given you. Prices come from Price History
+(synced from the first operation of each asset); days without a quote use the last
+known close, or the execution price before the first quote.
+
 ## Tickers and market prices
 
 Broker documents identify securities by ISIN, Yahoo Finance by ticker. Assets created

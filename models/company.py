@@ -1,5 +1,6 @@
 from odoo import models, fields, api
 import logging
+from datetime import timedelta
 from ..services.ticker_resolver import choose_ticker
 from ..services.yfinance_service import YFinanceService
 
@@ -55,7 +56,14 @@ class InvestingCompany(models.Model):
             'currency': data.get('currency', ''),
             'last_update': fields.Datetime.now(),
         })
-        history = service.get_price_history(self.ticker)
+        # From the first operation, so the performance chart covers all of it.
+        first = self.env["investing.buy.sell.history"].search(
+            [("company_id", "=", self.id)], order="date asc", limit=1
+        )
+        start = first.date.date() if first else None
+        if start and start > fields.Date.today() - timedelta(days=365):
+            start = None  # the default "1y" period already covers it
+        history = service.get_price_history(self.ticker, start=start)
         self.env['investing.price.history'].search([('company_id', '=', self.id)]).unlink()
         records = []
         for date, row in history.iterrows():

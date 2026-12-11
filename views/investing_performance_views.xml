@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- Contributed capital (green) vs invested capital (orange), see services/performance.py -->
+    <record id="investing_performance_action" model="ir.actions.client">
+        <field name="name">Performance</field>
+        <field name="tag">investing.performance_chart</field>
+    </record>
+</odoo>
