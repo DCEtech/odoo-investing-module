@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 20:54+0000\n"
-"PO-Revision-Date: 2026-12-11 20:54+0000\n"
+"POT-Creation-Date: 2026-12-11 22:17+0000\n"
+"PO-Revision-Date: 2026-12-11 22:17+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -446,6 +446,15 @@ msgid "Crypto document without a symbol such as (BTC)."
 msgstr ""
 
 #. module: investing
+#: model_terms:ir.ui.view,arch_db:investing.investing_tax_year_view_form
+msgid ""
+"Crypto losses: the two-month rule does not apply to them because they are\n"
+"                        not listed securities. As a prudent reading, a loss is deferred if the\n"
+"                        same crypto is bought again within the following year (art. 33.5.e LIRPF);\n"
+"                        this criterion is not settled, review it with a tax advisor."
+msgstr ""
+
+#. module: investing
 #: model:ir.model.fields,field_description:investing.field_investing_company__currency
 #: model:ir.model.fields,field_description:investing.field_investing_dividend__currency
 #: model:ir.model.fields,field_description:investing.field_investing_import_batch_line__currency
@@ -628,6 +637,11 @@ msgid "Gross Amount"
 msgstr ""
 
 #. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_tax_year__has_crypto
+msgid "Has Crypto"
+msgstr ""
+
+#. module: investing
 #: model:ir.model.fields,field_description:investing.field_investing_import_batch__has_fifo_warning
 msgid "Has Fifo Warning"
 msgstr ""
@@ -726,9 +740,9 @@ msgstr ""
 #. module: investing
 #: model_terms:ir.ui.view,arch_db:investing.investing_tax_year_view_form
 msgid ""
-"Indicative estimate, not tax advice. It does not include fees nor the\n"
-"                        conversion to EUR at each operation's exchange rate. Check it against\n"
-"                        your draft return (Renta Web / Modelo 210) or a tax advisor."
+"Indicative estimate, not tax advice. It does not include the conversion\n"
+"                        to EUR at each operation's exchange rate. Check it against your draft\n"
+"                        return (Renta Web / Modelo 210) or a tax advisor."
 msgstr ""
 
 #. module: investing
@@ -1157,7 +1171,6 @@ msgstr ""
 
 #. module: investing
 #: model:ir.actions.act_window,name:investing.action_investing_price_history
-#: model:ir.ui.menu,name:investing.menu_investing_price_history
 msgid "Price History"
 msgstr ""
 

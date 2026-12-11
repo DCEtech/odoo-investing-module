@@ -447,6 +447,15 @@ msgid "Crypto document without a symbol such as (BTC)."
 msgstr "Documento de cripto sin un símbolo del tipo (BTC)."
 
 #. module: investing
+#: model_terms:ir.ui.view,arch_db:investing.investing_tax_year_view_form
+msgid ""
+"Crypto losses: the two-month rule does not apply to them because they are\n"
+"                        not listed securities. As a prudent reading, a loss is deferred if the\n"
+"                        same crypto is bought again within the following year (art. 33.5.e LIRPF);\n"
+"                        this criterion is not settled, review it with a tax advisor."
+msgstr "Pérdidas en cripto: la regla de los dos meses no se les aplica porque no son valores cotizados. Como lectura prudente, la pérdida se difiere si vuelves a comprar la misma cripto en el año siguiente (art. 33.5.e LIRPF); este criterio no está consolidado, revísalo con un asesor fiscal."
+
+#. module: investing
 #: model:ir.model.fields,field_description:investing.field_investing_company__currency
 #: model:ir.model.fields,field_description:investing.field_investing_dividend__currency
 #: model:ir.model.fields,field_description:investing.field_investing_import_batch_line__currency
@@ -629,6 +638,11 @@ msgid "Gross Amount"
 msgstr "Importe bruto"
 
 #. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_tax_year__has_crypto
+msgid "Has Crypto"
+msgstr "Tiene cripto"
+
+#. module: investing
 #: model:ir.model.fields,field_description:investing.field_investing_import_batch__has_fifo_warning
 msgid "Has Fifo Warning"
 msgstr "Tiene aviso FIFO"
@@ -727,10 +741,10 @@ msgstr "Límite inferior del tramo (incluido)."
 #. module: investing
 #: model_terms:ir.ui.view,arch_db:investing.investing_tax_year_view_form
 msgid ""
-"Indicative estimate, not tax advice. It does not include fees nor the\n"
-"                        conversion to EUR at each operation's exchange rate. Check it against\n"
-"                        your draft return (Renta Web / Modelo 210) or a tax advisor."
-msgstr "Estimación orientativa, no es asesoramiento fiscal. No incluye comisiones ni la conversión a EUR al tipo de cambio de cada operación. Contrástala con tu borrador (Renta Web / Modelo 210) o con un asesor fiscal."
+"Indicative estimate, not tax advice. It does not include the conversion\n"
+"                        to EUR at each operation's exchange rate. Check it against your draft\n"
+"                        return (Renta Web / Modelo 210) or a tax advisor."
+msgstr "Estimación orientativa, no es asesoramiento fiscal. No incluye la conversión a EUR al tipo de cambio de cada operación. Contrástala con tu borrador (Renta Web / Modelo 210) o con un asesor fiscal."
 
 #. module: investing
 #: model:ir.model.fields,help:investing.field_investing_company__isin
@@ -1158,7 +1172,6 @@ msgstr "Precio"
 
 #. module: investing
 #: model:ir.actions.act_window,name:investing.action_investing_price_history
-#: model:ir.ui.menu,name:investing.menu_investing_price_history
 msgid "Price History"
 msgstr "Histórico de precios"
 

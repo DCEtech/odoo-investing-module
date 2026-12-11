@@ -108,13 +108,18 @@ as in the broker documents, are in *Purchase Prices* (list, chart and pivot).
 
 The estimate is indicative and is **not tax advice**:
 
-- Fees and the conversion to EUR at each operation's exchange rate are not included yet.
-- The two-month rule is simplified (deferred loss proportional to homogeneous buys in the
-  window; deferred losses are not re-integrated automatically) and it does not
-  distinguish listed from unlisted securities.
-- The two-month rule (art. 33.5.f LIRPF) is applied to crypto too. Crypto are not
-  "valores", so the rule may not apply literally (the 33.5.e criterion is not settled):
-  review crypto losses with the `hacienda-inversiones` skill.
+- Fees are included (art. 35 LIRPF); the conversion to EUR at each operation's exchange
+  rate is not included yet.
+- Two-month rule (art. 33.5.f LIRPF) per the DGT criterion (V0913-08, V0183-23): buys in
+  the two months before a loss count only up to the shares still held after the sale,
+  buys in the two months after always count, a buy is never used for two losses, and the
+  deferred part is proportional. Deferred losses are not re-integrated automatically when
+  the repurchased shares are sold, and listed and unlisted securities (one year) are not
+  distinguished. Dividends are not added to the savings base: type them in *Other savings
+  income*.
+- Crypto are not listed securities, so the two-month rule does not apply to them. The
+  module applies the prudent reading of art. 33.5.e (loss deferred if the same crypto is
+  bought again within the following year); this criterion is not settled.
 - Supported regimes: resident in the common territory (IRPF) and non resident without
   permanent establishment (IRNR). Foral territories and companies are not supported.
 

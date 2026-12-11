@@ -32,13 +32,19 @@
                 </header>
                 <sheet>
                     <div class="alert alert-info" role="alert">
-                        Indicative estimate, not tax advice. It does not include fees nor the
-                        conversion to EUR at each operation's exchange rate. Check it against
-                        your draft return (Renta Web / Modelo 210) or a tax advisor.
+                        Indicative estimate, not tax advice. It does not include the conversion
+                        to EUR at each operation's exchange rate. Check it against your draft
+                        return (Renta Web / Modelo 210) or a tax advisor.
                     </div>
                     <div class="alert alert-warning" role="alert" invisible="not has_foreign_currency">
                         Some sold assets are quoted in a currency other than EUR: gains are shown
                         in their original currency and the estimate is not reliable.
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="not has_crypto">
+                        Crypto losses: the two-month rule does not apply to them because they are
+                        not listed securities. As a prudent reading, a loss is deferred if the
+                        same crypto is bought again within the following year (art. 33.5.e LIRPF);
+                        this criterion is not settled, review it with a tax advisor.
                     </div>
                     <div class="oe_title">
                         <h1><field name="name" /></h1>
@@ -78,6 +84,7 @@
                             <field name="scale_id" />
                             <field name="computed_on" />
                             <field name="has_foreign_currency" invisible="1" />
+                            <field name="has_crypto" invisible="1" />
                         </group>
                     </group>
                     <notebook invisible="state == 'draft'">

@@ -22,6 +22,10 @@ from __future__ import annotations
 import math
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
+from datetime import datetime
+from typing import Literal
+
+from dateutil.relativedelta import relativedelta
 
 
 @dataclass(frozen=True)
@@ -130,3 +134,92 @@ def compute_nonresident_tax(gains: Iterable[float], rate: float) -> float:
     does not allow netting gains with losses.
     """
     return sum(gain for gain in gains if gain > 0) * rate / 100.0
+
+
+# ----------------------------------------------------------------------
+# Loss deferral on repurchase (art. 33.5.e/f LIRPF)
+# ----------------------------------------------------------------------
+QTY_EPSILON = 1e-9
+
+
+@dataclass(frozen=True)
+class Operation:
+    """One buy or sell of a single asset, as needed by :func:`loss_deferrals`.
+
+    :param key: identifier returned in the result (history record id).
+    :param gain: realized result of a sale (negative = loss); ignored for buys.
+    """
+
+    key: int
+    when: datetime
+    kind: Literal["buy", "sell"]
+    shares: float
+    gain: float = 0.0
+
+
+def loss_deferrals(
+    operations: Iterable[Operation],
+    before: relativedelta | None,
+    after: relativedelta,
+) -> dict[int, float]:
+    """Loss of each sale that is not computable yet because of a repurchase.
+
+    Follows the DGT criterion (V0913-08, V0183-23) for the two-month rule:
+
+    * Buys in the window **before** the sale count as repurchase only if
+      homogeneous shares remain after the sale, and at most as many as remain.
+      They do not count when that window holds a single buy and nothing was
+      held when the window started (the shares sold come from that buy).
+    * Buys in the window **after** the sale always count.
+    * A buy (or part of it) used for one loss cannot be used for another.
+    * The deferred part of the loss is proportional to the repurchased shares.
+
+    ``before=None`` disables the "before" window (art. 33.5.e: only a later
+    repurchase blocks the loss).
+
+    The deferred loss is not lost: the law integrates it when the repurchased
+    shares are sold; the caller does not model that release yet.
+
+    :param operations: all buys and sells of ONE asset (any order).
+    :return: ``{sale key: deferred amount (positive)}`` for the losses only.
+    """
+    ordered = sorted(operations, key=lambda op: (op.when, op.kind != "buy", op.key))
+    buys = [op for op in ordered if op.kind == "buy"]
+    used = {op.key: 0.0 for op in buys}
+
+    def held_until(moment: datetime, inclusive: bool) -> float:
+        total = 0.0
+        for op in ordered:
+            if op.when > moment or (op.when == moment and not inclusive):
+                break
+            total += op.shares if op.kind == "buy" else -op.shares
+        return total
+
+    def take(candidates: list[Operation], limit: float) -> float:
+        taken = 0.0
+        for buy in candidates:
+            if limit - taken <= QTY_EPSILON:
+                break
+            qty = min(buy.shares - used[buy.key], limit - taken)
+            if qty > QTY_EPSILON:
+                used[buy.key] += qty
+                taken += qty
+        return taken
+
+    deferred: dict[int, float] = {}
+    for sale in (op for op in ordered if op.kind == "sell"):
+        if sale.gain >= 0 or sale.shares <= QTY_EPSILON:
+            continue
+        repurchased = 0.0
+        if before is not None:
+            start = sale.when - before
+            prior = [b for b in buys if start <= b.when <= sale.when]
+            remaining = held_until(sale.when, inclusive=True)
+            single_from_zero = len(prior) == 1 and held_until(start, inclusive=False) <= QTY_EPSILON
+            if remaining > QTY_EPSILON and not single_from_zero:
+                repurchased += take(prior, min(remaining, sale.shares))
+        later = [b for b in buys if sale.when < b.when <= sale.when + after]
+        repurchased += take(later, sale.shares - repurchased)
+        if repurchased > QTY_EPSILON:
+            deferred[sale.key] = -sale.gain * min(1.0, repurchased / sale.shares)
+    return deferred

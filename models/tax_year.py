@@ -6,13 +6,20 @@ import pytz
 from dateutil.relativedelta import relativedelta
 from odoo import api, fields, models
 
-from ..services.tax_engine import compute_nonresident_tax, compute_resident_savings_tax
+from ..services.tax_engine import (
+    Operation,
+    compute_nonresident_tax,
+    compute_resident_savings_tax,
+    loss_deferrals,
+)
 from .tax_scale import TAX_REGIMES
 
 AMOUNT_DIGITS = (16, 2)
 # Art. 33.5.f LIRPF: window for listed securities. Unlisted ones use one year
 # (art. 33.5.g); the module does not distinguish asset types yet.
 LOSS_DEFERRAL_WINDOW = relativedelta(months=2)
+# Art. 33.5.e LIRPF: same asset bought again within the following year.
+CRYPTO_REPURCHASE_WINDOW = relativedelta(years=1)
 
 
 class InvestingTaxYear(models.Model):
@@ -98,6 +105,7 @@ class InvestingTaxYear(models.Model):
         string="Effective Rate (%)", digits=(5, 2), readonly=True, copy=False
     )
     has_foreign_currency = fields.Boolean(readonly=True, copy=False)
+    has_crypto = fields.Boolean(readonly=True, copy=False)
 
     _year_regime_uniq = models.Constraint(
         "UNIQUE (fiscal_year, regime)",
@@ -139,45 +147,47 @@ class InvestingTaxYear(models.Model):
         )
 
     def _prepare_line_vals(self, sells) -> list[dict]:
-        """Build one line per sale, applying the two-month rule to losses."""
+        """Build one line per sale, applying the repurchase rules to losses."""
+        deferred = self._get_deferred_losses(sells) if self.regime == "resident_common" else {}
+        return [
+            {
+                "tax_year_id": self.id,
+                "history_id": sell.id,
+                "gain": sell.realized_profit,
+                "deferred_loss": deferred.get(sell.id, 0.0),
+            }
+            for sell in sells
+        ]
+
+    def _get_deferred_losses(self, sells) -> dict[int, float]:
+        """Deferred loss per sale id (art. 33.5.e/f LIRPF).
+
+        The whole history of each asset is replayed so a buy already used as
+        repurchase for an earlier loss (even of another year) is not reused.
+        """
         History = self.env["investing.buy.sell.history"]
-        # One query for all buys inside any deferral window (no search in a loop).
-        buys = History.search(
-            [
-                ("order_type", "=", "buy"),
-                ("company_id", "in", sells.company_id.ids),
-                ("date", ">=", min(sells.mapped("date")) - LOSS_DEFERRAL_WINDOW),
-                ("date", "<=", max(sells.mapped("date")) + LOSS_DEFERRAL_WINDOW),
-            ]
-        )
-        vals_list = []
-        for sell in sells:
-            gain = sell.realized_profit
-            deferred = 0.0
-            if gain < 0 and self.regime == "resident_common":
-                window_qty = sum(
-                    buys.filtered(
-                        lambda b, s=sell: (
-                            b.company_id == s.company_id
-                            and s.date - LOSS_DEFERRAL_WINDOW
-                            <= b.date
-                            <= s.date + LOSS_DEFERRAL_WINDOW
-                        )
-                    ).mapped("shares")
+        deferred: dict[int, float] = {}
+        for asset in sells.company_id:
+            history = History.search([("company_id", "=", asset.id)], order="date asc, id asc")
+            operations = [
+                Operation(
+                    key=line.id,
+                    when=line.date,
+                    kind=line.order_type,
+                    shares=line.shares,
+                    gain=line.realized_profit if line.order_type == "sell" else 0.0,
                 )
-                # Conservative simplification: the deferred part is proportional to the
-                # homogeneous shares bought in the window (see README > Limitations).
-                fraction = min(1.0, window_qty / sell.shares) if sell.shares else 0.0
-                deferred = -gain * fraction
-            vals_list.append(
-                {
-                    "tax_year_id": self.id,
-                    "history_id": sell.id,
-                    "gain": gain,
-                    "deferred_loss": deferred,
-                }
-            )
-        return vals_list
+                for line in history
+            ]
+            if asset.asset_type == "crypto":
+                # Not listed securities: no two-month rule (33.5.f). Prudent reading:
+                # a repurchase in the following year blocks the loss (33.5.e).
+                deferred.update(loss_deferrals(operations, None, CRYPTO_REPURCHASE_WINDOW))
+            else:
+                deferred.update(
+                    loss_deferrals(operations, LOSS_DEFERRAL_WINDOW, LOSS_DEFERRAL_WINDOW)
+                )
+        return deferred
 
     def _compute_estimation(self) -> None:
         self.ensure_one()
@@ -203,6 +213,7 @@ class InvestingTaxYear(models.Model):
             "total_losses": total_losses,
             "deferred_losses": sum(lines.mapped("deferred_loss")),
             "net_gain": total_gains - total_losses,
+            "has_crypto": "crypto" in sells.company_id.mapped("asset_type"),
             "has_foreign_currency": any(
                 (cur or "EUR").upper() != "EUR"
                 for cur in sells.company_id.mapped("currency")
