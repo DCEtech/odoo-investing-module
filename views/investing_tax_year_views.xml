@@ -42,9 +42,9 @@
                     </div>
                     <div class="alert alert-warning" role="alert" invisible="not has_crypto">
                         Crypto losses: the two-month rule does not apply to them because they are
-                        not listed securities. As a prudent reading, a loss is deferred if the
-                        same crypto is bought again within the following year (art. 33.5.e LIRPF);
-                        this criterion is not settled, review it with a tax advisor.
+                        not listed securities. Whether buying the same crypto again within the
+                        following year defers the loss (art. 33.5.e LIRPF) is not settled: choose
+                        the Crypto Criterion with your tax advisor.
                     </div>
                     <div class="oe_title">
                         <h1><field name="name" /></h1>
@@ -64,6 +64,11 @@
                                 readonly="state == 'computed'"
                             />
                             <field
+                                name="crypto_rule"
+                                invisible="regime != 'resident_common'"
+                                readonly="state == 'computed'"
+                            />
+                            <field
                                 name="nonresident_exempt"
                                 invisible="regime != 'non_resident'"
                                 readonly="state == 'computed'"
@@ -73,6 +78,7 @@
                             <field name="total_gains" />
                             <field name="total_losses" />
                             <field name="deferred_losses" />
+                            <field name="released_losses" />
                             <field name="net_gain" />
                             <field name="carryforward_used" invisible="regime != 'resident_common'" />
                             <field name="rcm_offset_used" invisible="regime != 'resident_common'" />
@@ -97,6 +103,7 @@
                                     <field name="price" />
                                     <field name="gain" sum="Total" />
                                     <field name="deferred_loss" sum="Total" />
+                                    <field name="released_loss" sum="Total" />
                                     <field name="computable_gain" sum="Total" />
                                 </list>
                             </field>

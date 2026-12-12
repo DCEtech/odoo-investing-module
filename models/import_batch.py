@@ -10,6 +10,7 @@ import psycopg2
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
+from ..services.asset_type import guess_asset_type
 from ..services.importers import ImportFormatError, broker_selection, get_parser
 
 _logger = logging.getLogger(__name__)
@@ -412,7 +413,10 @@ class InvestingImportBatchLine(models.Model):
         else:
             asset = Asset.search([("isin", "=", self.isin)], limit=1)
             # Placeholder ticker until the background job resolves it from the ISIN.
-            vals = {"isin": self.isin, "ticker": self.isin, "ticker_state": "pending"}
+            vals = {
+                "isin": self.isin, "ticker": self.isin, "ticker_state": "pending",
+                "asset_type": guess_asset_type(self.name),
+            }
         if not asset:
             asset = Asset.create({
                 "name": self.name or self.isin or self.crypto_symbol,

@@ -110,16 +110,20 @@ The estimate is indicative and is **not tax advice**:
 
 - Fees are included (art. 35 LIRPF); the conversion to EUR at each operation's exchange
   rate is not included yet.
-- Two-month rule (art. 33.5.f LIRPF) per the DGT criterion (V0913-08, V0183-23): buys in
-  the two months before a loss count only up to the shares still held after the sale,
-  buys in the two months after always count, a buy is never used for two losses, and the
-  deferred part is proportional. Deferred losses are not re-integrated automatically when
-  the repurchased shares are sold, and listed and unlisted securities (one year) are not
-  distinguished. Dividends are not added to the savings base: type them in *Other savings
-  income*.
-- Crypto are not listed securities, so the two-month rule does not apply to them. The
-  module applies the prudent reading of art. 33.5.e (loss deferred if the same crypto is
-  bought again within the following year); this criterion is not settled.
+- Repurchase rules (art. 33.5 LIRPF) per DGT V0913-08, replayed with FIFO for each asset
+  (every security and every crypto apart).
+- Repurchase window by asset: stocks and ETFs on a regulated or equivalent market (EU/EEA,
+  NYSE, Nasdaq: DGT V0778-25) 2 months before/after; other markets and non-listed funds
+  1 year before/after (33.5.g). Set it in the asset's *Market* field.
+- Buys before the sale count only up to the units still held after it; buys after always
+  count; a buy is never used for two losses.
+- The deferred loss is the one of the units sold last; it is released (column *Released
+  loss*) when the repurchased units are sold in a definitive sale.
+- Crypto are not listed securities: no two-month rule. The *Crypto criterion* of the fiscal
+  year chooses between the prudent reading of art. 33.5.e (loss deferred if the same crypto
+  is bought again within the following year; the DGT applies it to currencies in
+  V1613-25) and no repurchase rule. No DGT ruling settles it.
+- Dividends are not added to the savings base: type them in *Other savings income*.
 - Supported regimes: resident in the common territory (IRPF) and non resident without
   permanent establishment (IRNR). Foral territories and companies are not supported.
 

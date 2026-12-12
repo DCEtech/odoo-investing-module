@@ -39,15 +39,37 @@ of the module code. Fiscal-year cut uses Europe/Madrid; all times are 10:00 UTC.
       buy 0.005 @ 85 000 (2025-09-01)
       loss = (80 000 - 90 000) x 0.01 - 1 - 1 = -102; half repurchased
       deferred = 51 -> computable -51
+  Ethereum (crypto, its own FIFO, never mixed with Bitcoin):
+      buy 1 @ 3 000 (2025-03-01), buy 1 @ 2 000 (2025-06-01), sell 1 @ 2 500 (2025-07-01)
+      FIFO -> the unit bought at 3 000: loss -500. Crypto has no "before" window, so the
+      June buy does not block it (with the 2-month rule it would): computable -500
+  Index Fund F (investment fund, not listed -> 1 year before/after, art. 33.5.g):
+      buy 10 @ 100 (2024-12-01), sell 10 @ 90 (2025-04-01), buy 5 @ 95 (2025-11-01)
+      loss -100; the November buy is 7 months later, inside 1 year -> 5 repurchased
+      deferred = 5 x 10 = 50 -> computable -50
+  Share G, deferred in 2024 and released in 2025 (DGT V0913-08):
+      buy 10 @ 50 (2024-03-01), sell 10 @ 40 (2024-10-01) -> -100,
+      buy 10 @ 42 (2024-11-15) inside 2 months -> 100 deferred in 2024 (computable 0)
+      sell 10 @ 45 (2025-06-02), no repurchase around it -> definitive sale:
+      own gain (45 - 42) x 10 = +30, releases the 100 -> computable 30 - 100 = -70
+
+  2024 totals are unchanged by Share G (its loss is fully deferred):
+      gains 8 000, losses 0, deferred 100, tax 1 560
 
   Totals 2025 (other savings income typed by the user: 1 000):
-      gains 346.50; computable losses 400 + 280 + 100 + 51 = 831; deferred 271
-      net = 346.50 - 831 = -484.50 (net loss)
-      offset vs 25 % of other income: min(484.50, 250) = 250
-      loss carried forward = 484.50 - 250 = 234.50
+      computable per sale: +346.50, -400, -280, -100, -51, -500, -50, -70
+      gains 346.50; losses 400 + 280 + 100 + 51 + 500 + 50 + 70 = 1 451
+      deferred 120 + 100 + 51 + 50 = 321; released 100
+      net = 346.50 - 1 451 = -1 104.50 (net loss)
+      offset vs 25 % of other income: min(1 104.50, 250) = 250
+      loss carried forward = 1 104.50 - 250 = 854.50
       taxable base = 1 000 - 250 = 750 -> tax 750 x 19 % = 142.50
       tax of other income alone = 1 000 x 19 % = 190
       tax due for investments = 142.50 - 190 = -47.50
+
+  2025 with the crypto criterion "no repurchase rule": Bitcoin computable -102
+      losses 1 451 + 51 = 1 502; deferred 321 - 51 = 270
+      net = 346.50 - 1 502 = -1 155.50; carried forward 1 155.50 - 250 = 905.50
 """
 
 from datetime import datetime
@@ -58,41 +80,56 @@ EXPECTED = {
     2024: {
         "total_gains": 8000.0,
         "total_losses": 0.0,
-        "deferred_losses": 0.0,
+        "deferred_losses": 100.0,
         "net_gain": 8000.0,
         "taxable_base": 8000.0,
         "tax_attributable": 1560.0,
     },
     2025: {
         "total_gains": 346.50,
-        "total_losses": 831.0,
-        "deferred_losses": 271.0,
-        "net_gain": -484.50,
+        "total_losses": 1451.0,
+        "deferred_losses": 321.0,
+        "released_losses": 100.0,
+        "net_gain": -1104.50,
         "rcm_offset_used": 250.0,
-        "loss_to_carryforward": 234.50,
+        "loss_to_carryforward": 854.50,
         "taxable_base": 750.0,
         "tax_total": 142.50,
         "tax_attributable": -47.50,
     },
 }
 
-# Gain/loss and deferred part of each sale: (asset, sale date) -> (gain, deferred)
+EXPECTED_2025_CRYPTO_NO_RULE = {
+    "total_losses": 1502.0,
+    "deferred_losses": 270.0,
+    "net_gain": -1155.50,
+    "loss_to_carryforward": 905.50,
+}
+
+# Each sale: (asset, sale date) -> (gain, deferred loss, released loss)
 EXPECTED_SALES = {
-    ("ETF B", "2024-11-04"): (8000.0, 0.0),
-    ("ETF A", "2025-03-03"): (346.50, 0.0),
-    ("Share C", "2025-05-20"): (-400.0, 0.0),
-    ("Share D", "2025-10-01"): (-400.0, 120.0),
-    ("Share E", "2025-12-15"): (-200.0, 100.0),
-    ("Bitcoin", "2025-08-01"): (-102.0, 51.0),
+    ("ETF B", "2024-11-04"): (8000.0, 0.0, 0.0),
+    ("Share G", "2024-10-01"): (-100.0, 100.0, 0.0),
+    ("ETF A", "2025-03-03"): (346.50, 0.0, 0.0),
+    ("Index Fund F", "2025-04-01"): (-100.0, 50.0, 0.0),
+    ("Share C", "2025-05-20"): (-400.0, 0.0, 0.0),
+    ("Share G", "2025-06-02"): (30.0, 0.0, 100.0),
+    ("Ethereum", "2025-07-01"): (-500.0, 0.0, 0.0),
+    ("Bitcoin", "2025-08-01"): (-102.0, 51.0, 0.0),
+    ("Share D", "2025-10-01"): (-400.0, 120.0, 0.0),
+    ("Share E", "2025-12-15"): (-200.0, 100.0, 0.0),
 }
 
 ASSETS = {
-    "ETF A": {"ticker": "REF-A"},
-    "ETF B": {"ticker": "REF-B"},
-    "Share C": {"ticker": "REF-C"},
-    "Share D": {"ticker": "REF-D"},
-    "Share E": {"ticker": "REF-E"},
+    "ETF A": {"ticker": "REF-A", "asset_type": "etf"},
+    "ETF B": {"ticker": "REF-B", "asset_type": "etf"},
+    "Share C": {"ticker": "REF-C", "asset_type": "stock"},
+    "Share D": {"ticker": "REF-D", "asset_type": "stock"},
+    "Share E": {"ticker": "REF-E", "asset_type": "stock"},
+    "Share G": {"ticker": "REF-G", "asset_type": "stock"},
+    "Index Fund F": {"ticker": "REF-F", "asset_type": "fund"},
     "Bitcoin": {"ticker": "REF-BTC", "asset_type": "crypto", "crypto_symbol": "REFBTC"},
+    "Ethereum": {"ticker": "REF-ETH", "asset_type": "crypto", "crypto_symbol": "REFETH"},
 }
 
 # (date, asset, kind, shares, price, fee) in chronological order.
@@ -101,17 +138,27 @@ OPERATIONS = [
     ("2024-01-10", "Share D", "buy", 100, 10, 0),
     ("2024-02-01", "ETF A", "buy", 10, 100, 1),
     ("2024-06-01", "ETF A", "buy", 10, 120, 1),
+    ("2024-03-01", "Share G", "buy", 10, 50, 0),
+    ("2024-10-01", "Share G", "sell", 10, 40, 0),
     ("2024-11-04", "ETF B", "sell", 1000, 18, 0),
+    ("2024-11-15", "Share G", "buy", 10, 42, 0),
+    ("2024-12-01", "Index Fund F", "buy", 10, 100, 0),
     ("2025-01-15", "Share E", "buy", 20, 50, 0),
     ("2025-02-01", "Bitcoin", "buy", 0.01, 90000, 1),
+    ("2025-03-01", "Ethereum", "buy", 1, 3000, 0),
     ("2025-03-03", "ETF A", "sell", 15, 130, 2),
+    ("2025-04-01", "Index Fund F", "sell", 10, 90, 0),
     ("2025-04-01", "Share C", "buy", 50, 20, 0),
     ("2025-05-02", "Share C", "buy", 50, 18, 0),
     ("2025-05-20", "Share C", "sell", 100, 15, 0),
+    ("2025-06-01", "Ethereum", "buy", 1, 2000, 0),
+    ("2025-06-02", "Share G", "sell", 10, 45, 0),
+    ("2025-07-01", "Ethereum", "sell", 1, 2500, 0),
     ("2025-08-01", "Bitcoin", "sell", 0.01, 80000, 1),
     ("2025-09-01", "Share D", "buy", 30, 7, 0),
     ("2025-09-01", "Bitcoin", "buy", 0.005, 85000, 0),
     ("2025-10-01", "Share D", "sell", 100, 6, 0),
+    ("2025-11-01", "Index Fund F", "buy", 5, 95, 0),
     ("2025-12-15", "Share E", "sell", 20, 40, 0),
     ("2026-01-20", "Share E", "buy", 10, 41, 0),
 ]

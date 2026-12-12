@@ -9,6 +9,7 @@
                     <field name="ticker"/>
                             <field name="isin"/>
                             <field name="asset_type" optional="show"/>
+                            <field name="listing" optional="hide"/>
                     <field name="ticker_state" widget="badge" optional="show"
                            decoration-warning="ticker_state == 'review'"
                            decoration-danger="ticker_state == 'pending'"/>
@@ -38,6 +39,8 @@
                             <field name="ticker_state" widget="badge"/>
                             <field name="ticker_note" invisible="not ticker_note"/>
                             <field name="asset_type"/>
+                            <field name="listing" invisible="asset_type == 'crypto'"
+                                   required="asset_type != 'crypto'"/>
                             <field name="crypto_symbol" invisible="asset_type != 'crypto'"/>
                             <field name="isin"/>
                             <field name="sector"/>

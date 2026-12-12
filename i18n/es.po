@@ -428,10 +428,26 @@ msgid "Crypto"
 msgstr "Cripto"
 
 #. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_tax_year__crypto_rule
+msgid "Crypto Criterion"
+msgstr "Criterio para cripto"
+
+#. module: investing
 #: model:ir.model.fields,field_description:investing.field_investing_company__crypto_symbol
 #: model:ir.model.fields,field_description:investing.field_investing_import_batch_line__crypto_symbol
 msgid "Crypto Symbol"
 msgstr "Símbolo cripto"
+
+#. module: investing
+#: model:ir.model.fields,help:investing.field_investing_tax_year__crypto_rule
+msgid ""
+"Crypto are not listed securities, so the two-month rule does not apply. "
+"Prudent: a loss is deferred if the same crypto is bought again within the "
+"following year (art. 33.5.e LIRPF, applied by the DGT to currencies in "
+"V1613-25). No rule: every crypto loss is computed in the year of the sale; "
+"it lowers the tax most but is the reading with more risk in a tax audit. No "
+"DGT ruling settles it: decide it with your tax advisor."
+msgstr "Las criptomonedas no son valores cotizados, así que no se les aplica la regla de los dos meses. Prudente: la pérdida se difiere si vuelves a comprar la misma cripto en el año siguiente (art. 33.5.e LIRPF, que la DGT aplicó a las divisas en la V1613-25). Sin regla: toda pérdida en cripto se computa en el año de la venta; es la lectura que más reduce el impuesto, pero la de más riesgo ante una comprobación. Ninguna consulta de la DGT lo resuelve: decídelo con tu asesor fiscal."
 
 #. module: investing
 #: model:ir.model.fields,help:investing.field_investing_company__crypto_symbol
@@ -450,10 +466,10 @@ msgstr "Documento de cripto sin un símbolo del tipo (BTC)."
 #: model_terms:ir.ui.view,arch_db:investing.investing_tax_year_view_form
 msgid ""
 "Crypto losses: the two-month rule does not apply to them because they are\n"
-"                        not listed securities. As a prudent reading, a loss is deferred if the\n"
-"                        same crypto is bought again within the following year (art. 33.5.e LIRPF);\n"
-"                        this criterion is not settled, review it with a tax advisor."
-msgstr "Pérdidas en cripto: la regla de los dos meses no se les aplica porque no son valores cotizados. Como lectura prudente, la pérdida se difiere si vuelves a comprar la misma cripto en el año siguiente (art. 33.5.e LIRPF); este criterio no está consolidado, revísalo con un asesor fiscal."
+"                        not listed securities. Whether buying the same crypto again within the\n"
+"                        following year defers the loss (art. 33.5.e LIRPF) is not settled: choose\n"
+"                        the Crypto Criterion with your tax advisor."
+msgstr "Pérdidas en cripto: no se les aplica la regla de los dos meses porque no son valores cotizados. No está resuelto si volver a comprar la misma cripto en el año siguiente difiere la pérdida (art. 33.5.e LIRPF): elige el criterio para cripto con tu asesor fiscal."
 
 #. module: investing
 #: model:ir.model.fields,field_description:investing.field_investing_company__currency
@@ -486,6 +502,12 @@ msgstr "Fecha"
 #: model:ir.model.fields,field_description:investing.field_investing_tax_year_line__date
 msgid "Date time"
 msgstr "Fecha y hora"
+
+#. module: investing
+#: model:ir.model.fields,help:investing.field_investing_company__asset_type
+msgid ""
+"Decides the tax rules of the asset, e.g. the repurchase window of losses."
+msgstr "Determina las reglas fiscales del activo, p. ej. el plazo de recompra de las pérdidas."
 
 #. module: investing
 #: model:ir.model.fields,field_description:investing.field_investing_tax_year_line__deferred_loss
@@ -539,6 +561,11 @@ msgstr "Dividendos"
 #: model:ir.model.fields.selection,name:investing.selection__investing_tax_year__state__draft
 msgid "Draft"
 msgstr "Borrador"
+
+#. module: investing
+#: model:ir.model.fields.selection,name:investing.selection__investing_company__asset_type__etf
+msgid "ETF"
+msgstr "ETF"
 
 #. module: investing
 #: model:ir.model.fields,field_description:investing.field_investing_tax_year__effective_rate
@@ -852,6 +879,11 @@ msgid "Investing: Sync Company Prices"
 msgstr "Inversiones: sincronizar precios de los valores"
 
 #. module: investing
+#: model:ir.model.fields.selection,name:investing.selection__investing_company__asset_type__fund
+msgid "Investment Fund"
+msgstr "Fondo de inversión"
+
+#. module: investing
 #: model:ir.model.fields,field_description:investing.field_investing_company__last_update
 msgid "Last Update"
 msgstr "Última actualización"
@@ -947,16 +979,34 @@ msgid "Loss To Carryforward"
 msgstr "Pérdida a compensar en años siguientes"
 
 #. module: investing
+#: model:ir.model.fields,help:investing.field_investing_tax_year_line__released_loss
+msgid "Loss deferred in an earlier sale that this sale makes computable."
+msgstr "Pérdida diferida en una venta anterior que esta venta permite computar."
+
+#. module: investing
 #: model:ir.model.fields,field_description:investing.field_investing_tax_year__loss_carryforward
 msgid "Losses Pending from Previous Years"
 msgstr "Pérdidas pendientes de años anteriores"
 
 #. module: investing
+#: model:ir.model.fields,help:investing.field_investing_tax_year__released_losses
+msgid ""
+"Losses deferred in earlier sales that become computable this year because "
+"the repurchased units were sold (DGT V0913-08)."
+msgstr "Pérdidas diferidas en ventas anteriores que pasan a computarse este año porque se vendieron las unidades recompradas (DGT V0913-08)."
+
+#. module: investing
 #: model:ir.model.fields,help:investing.field_investing_tax_year__deferred_losses
 msgid ""
-"Losses not computable this year because homogeneous shares were bought "
-"within two months before or after the sale (art. 33.5.f LIRPF)."
-msgstr "Pérdidas no computables este año porque se compraron títulos homogéneos en los dos meses anteriores o posteriores a la venta (art. 33.5.f LIRPF)."
+"Losses not computable this year because the same asset was bought again "
+"within the repurchase window (art. 33.5 LIRPF). They are released when the "
+"repurchased units are sold."
+msgstr "Pérdidas que no se computan este año porque se volvió a comprar el mismo activo dentro del plazo de recompra (art. 33.5 LIRPF). Se liberan al vender las unidades recompradas."
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_company__listing
+msgid "Market"
+msgstr "Mercado"
 
 #. module: investing
 #: model_terms:ir.ui.view,arch_db:investing.view_investing_company_form
@@ -1044,6 +1094,11 @@ msgid ""
 msgstr "Todavía no hay operaciones: importa tus extractos del bróker para ver cómo evoluciona tu capital."
 
 #. module: investing
+#: model:ir.model.fields.selection,name:investing.selection__investing_tax_year__crypto_rule__none
+msgid "No repurchase rule"
+msgstr "Sin regla de recompra"
+
+#. module: investing
 #. odoo-python
 #: code:addons/investing/models/tax_scale.py:0
 msgid ""
@@ -1123,6 +1178,11 @@ msgid "Other Savings Income"
 msgstr "Otros rendimientos del ahorro"
 
 #. module: investing
+#: model:ir.model.fields.selection,name:investing.selection__investing_company__listing__other
+msgid "Other market or not listed"
+msgstr "Otro mercado o no cotizado"
+
+#. module: investing
 #: model_terms:ir.ui.view,arch_db:investing.investing_tax_year_view_form
 msgid "Parameters"
 msgstr "Parámetros"
@@ -1186,6 +1246,11 @@ msgid "Profit / Loss"
 msgstr "Ganancia / pérdida"
 
 #. module: investing
+#: model:ir.model.fields.selection,name:investing.selection__investing_tax_year__crypto_rule__prudent
+msgid "Prudent: repurchase within 1 year (art. 33.5.e)"
+msgstr "Prudente: recompra en 1 año (art. 33.5.e)"
+
+#. module: investing
 #: model:ir.model.fields,field_description:investing.field_investing_portfolio__purchase_price
 msgid "Purchase Price"
 msgstr "Precio de compra"
@@ -1229,6 +1294,31 @@ msgstr "Actualizar vista previa"
 #: model:ir.model.fields,field_description:investing.field_investing_tax_year__regime
 msgid "Regime"
 msgstr "Régimen"
+
+#. module: investing
+#: model:ir.model.fields.selection,name:investing.selection__investing_company__listing__regulated
+msgid "Regulated or equivalent market"
+msgstr "Mercado regulado o equivalente"
+
+#. module: investing
+#: model:ir.model.fields,help:investing.field_investing_company__listing
+msgid ""
+"Regulated or equivalent: EU/EEA regulated markets and third-country markets "
+"the European Commission declared equivalent (e.g. NYSE, Nasdaq; DGT "
+"V0778-25). Losses are blocked by repurchases within 2 months before or after"
+" the sale. Other market or not listed (e.g. non-listed investment funds): 1 "
+"year before or after (art. 33.5.g LIRPF)."
+msgstr "Regulado o equivalente: mercados regulados de la UE/EEE y mercados de terceros países que la Comisión Europea ha declarado equivalentes (p. ej. NYSE, Nasdaq; DGT V0778-25). Las pérdidas se bloquean por recompras en los 2 meses anteriores o posteriores a la venta. Otro mercado o no cotizado (p. ej. fondos de inversión no cotizados): 1 año antes o después (art. 33.5.g LIRPF)."
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_tax_year_line__released_loss
+msgid "Released Loss"
+msgstr "Pérdida liberada"
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_tax_year__released_losses
+msgid "Released Losses"
+msgstr "Pérdidas liberadas"
 
 #. module: investing
 #: model:ir.model.fields,field_description:investing.field_investing_buy_sell_history__remaining_shares
@@ -1309,7 +1399,6 @@ msgstr "Sector"
 
 #. module: investing
 #: model:ir.model.fields,field_description:investing.field_investing_import_batch_line__name
-#: model:ir.model.fields.selection,name:investing.selection__investing_company__asset_type__security
 msgid "Security"
 msgstr "Valor cotizado"
 
@@ -1358,6 +1447,11 @@ msgstr "Estado"
 #: model:ir.model.fields,field_description:investing.field_investing_import_batch_line__status
 msgid "Status"
 msgstr "Estado"
+
+#. module: investing
+#: model:ir.model.fields.selection,name:investing.selection__investing_company__asset_type__stock
+msgid "Stock"
+msgstr "Acción"
 
 #. module: investing
 #: model:ir.model.fields,field_description:investing.field_investing_import_batch__summary

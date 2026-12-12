@@ -2,10 +2,19 @@ from odoo import models, fields, api
 import logging
 import re
 from datetime import timedelta
+
+from dateutil.relativedelta import relativedelta
+
+from ..services.tax_engine import RepurchaseWindow
 from ..services.ticker_resolver import choose_ticker
 from ..services.yfinance_service import YFinanceService
 
 _logger = logging.getLogger(__name__)
+
+TWO_MONTHS = relativedelta(months=2)
+ONE_YEAR = relativedelta(years=1)
+# Yahoo quoteType -> asset type, set when the ticker is resolved from the ISIN.
+QUOTE_TYPE_ASSET = {"EQUITY": "stock", "ETF": "etf", "MUTUALFUND": "fund"}
 
 # Live prices come from Kraken's public market data, quoted in EUR. Anything
 # that is not a plain symbol is never sent to the browser as a subscription.
@@ -23,8 +32,27 @@ class InvestingCompany(models.Model):
         help="International Securities Identification Number. Used to match broker imports.",
     )
     asset_type = fields.Selection(
-        selection=[("security", "Security"), ("crypto", "Crypto")],
-        default="security", required=True,
+        selection=[
+            ("stock", "Stock"),
+            ("etf", "ETF"),
+            ("fund", "Investment Fund"),
+            ("crypto", "Crypto"),
+        ],
+        default="stock", required=True,
+        help="Decides the tax rules of the asset, e.g. the repurchase window of losses.",
+    )
+    listing = fields.Selection(
+        selection=[
+            ("regulated", "Regulated or equivalent market"),
+            ("other", "Other market or not listed"),
+        ],
+        string="Market",
+        compute="_compute_listing", store=True, readonly=False, precompute=True,
+        help="Regulated or equivalent: EU/EEA regulated markets and third-country markets "
+        "the European Commission declared equivalent (e.g. NYSE, Nasdaq; DGT V0778-25). "
+        "Losses are blocked by repurchases within 2 months before or after the sale. "
+        "Other market or not listed (e.g. non-listed investment funds): 1 year before or "
+        "after (art. 33.5.g LIRPF).",
     )
     crypto_symbol = fields.Char(
         index=True, copy=False,
@@ -56,6 +84,27 @@ class InvestingCompany(models.Model):
     _crypto_symbol_uniq = models.Constraint(
         "UNIQUE (crypto_symbol)", "Another asset already has this crypto symbol."
     )
+
+    @api.depends("asset_type")
+    def _compute_listing(self):
+        for asset in self:
+            if asset.asset_type == "crypto":
+                asset.listing = False
+            elif asset.asset_type == "fund":
+                asset.listing = asset.listing or "other"
+            else:
+                asset.listing = asset.listing or "regulated"
+
+    def _get_repurchase_window(self, crypto_rule: str = "prudent") -> RepurchaseWindow | None:
+        """Repurchase window of the asset (art. 33.5.e/f/g LIRPF), None = no rule."""
+        self.ensure_one()
+        if self.asset_type == "crypto":
+            # Not "valores": no 33.5.f/g. Prudent reading of 33.5.e: buying the same
+            # crypto again within the following year blocks the loss (not settled).
+            return RepurchaseWindow(None, ONE_YEAR) if crypto_rule == "prudent" else None
+        if self.listing == "other":
+            return RepurchaseWindow(ONE_YEAR, ONE_YEAR)
+        return RepurchaseWindow(TWO_MONTHS, TWO_MONTHS)
 
     @api.depends("asset_type", "crypto_symbol", "currency")
     def _compute_live_symbol(self):
@@ -126,11 +175,14 @@ class InvestingCompany(models.Model):
                 "ticker_note": self.env._("No listing found on Yahoo Finance for this ISIN."),
             })
             return False
-        self.write({
+        vals = {
             "ticker": choice.symbol,
             "ticker_state": "ok" if choice.confident else "review",
             "ticker_note": choice.note,
-        })
+        }
+        if self.asset_type != "crypto" and choice.quote_type in QUOTE_TYPE_ASSET:
+            vals["asset_type"] = QUOTE_TYPE_ASSET[choice.quote_type]
+        self.write(vals)
         return True
 
     @api.model

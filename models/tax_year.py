@@ -3,23 +3,20 @@
 from datetime import datetime
 
 import pytz
-from dateutil.relativedelta import relativedelta
 from odoo import api, fields, models
 
 from ..services.tax_engine import (
     Operation,
+    SaleAdjustment,
     compute_nonresident_tax,
     compute_resident_savings_tax,
-    loss_deferrals,
+    repurchase_adjustments,
 )
 from .tax_scale import TAX_REGIMES
 
 AMOUNT_DIGITS = (16, 2)
 # Art. 33.5.f LIRPF: window for listed securities. Unlisted ones use one year
 # (art. 33.5.g); the module does not distinguish asset types yet.
-LOSS_DEFERRAL_WINDOW = relativedelta(months=2)
-# Art. 33.5.e LIRPF: same asset bought again within the following year.
-CRYPTO_REPURCHASE_WINDOW = relativedelta(years=1)
 
 
 class InvestingTaxYear(models.Model):
@@ -77,8 +74,31 @@ class InvestingTaxYear(models.Model):
         digits=AMOUNT_DIGITS,
         readonly=True,
         copy=False,
-        help="Losses not computable this year because homogeneous shares were bought "
-        "within two months before or after the sale (art. 33.5.f LIRPF).",
+        help="Losses not computable this year because the same asset was bought again "
+        "within the repurchase window (art. 33.5 LIRPF). They are released when the "
+        "repurchased units are sold.",
+    )
+    released_losses = fields.Float(
+        digits=AMOUNT_DIGITS,
+        readonly=True,
+        copy=False,
+        help="Losses deferred in earlier sales that become computable this year because "
+        "the repurchased units were sold (DGT V0913-08).",
+    )
+    crypto_rule = fields.Selection(
+        selection=[
+            ("prudent", "Prudent: repurchase within 1 year (art. 33.5.e)"),
+            ("none", "No repurchase rule"),
+        ],
+        string="Crypto Criterion",
+        default="prudent",
+        required=True,
+        help="Crypto are not listed securities, so the two-month rule does not apply. "
+        "Prudent: a loss is deferred if the same crypto is bought again within the "
+        "following year (art. 33.5.e LIRPF, applied by the DGT to currencies in "
+        "V1613-25). No rule: every crypto loss is computed in the year of the sale; "
+        "it lowers the tax most but is the reading with more risk in a tax audit. "
+        "No DGT ruling settles it: decide it with your tax advisor.",
     )
     net_gain = fields.Float(digits=AMOUNT_DIGITS, readonly=True, copy=False)
     carryforward_used = fields.Float(digits=AMOUNT_DIGITS, readonly=True, copy=False)
@@ -147,27 +167,35 @@ class InvestingTaxYear(models.Model):
         )
 
     def _prepare_line_vals(self, sells) -> list[dict]:
-        """Build one line per sale, applying the repurchase rules to losses."""
-        deferred = self._get_deferred_losses(sells) if self.regime == "resident_common" else {}
+        """Build one line per sale, applying the repurchase rules."""
+        adjustments = (
+            self._get_repurchase_adjustments(sells) if self.regime == "resident_common" else {}
+        )
+        empty = SaleAdjustment(0.0)
         return [
             {
                 "tax_year_id": self.id,
                 "history_id": sell.id,
                 "gain": sell.realized_profit,
-                "deferred_loss": deferred.get(sell.id, 0.0),
+                "deferred_loss": adjustments.get(sell.id, empty).deferred,
+                "released_loss": adjustments.get(sell.id, empty).released,
             }
             for sell in sells
         ]
 
-    def _get_deferred_losses(self, sells) -> dict[int, float]:
-        """Deferred loss per sale id (art. 33.5.e/f LIRPF).
+    def _get_repurchase_adjustments(self, sells) -> dict[int, SaleAdjustment]:
+        """Deferred and released loss per sale id (art. 33.5.e/f/g LIRPF).
 
-        The whole history of each asset is replayed so a buy already used as
-        repurchase for an earlier loss (even of another year) is not reused.
+        The whole history of each asset is replayed (FIFO per asset: each crypto
+        and each security apart), so deferrals and releases across years and
+        buys already used as repurchase stay consistent.
         """
         History = self.env["investing.buy.sell.history"]
-        deferred: dict[int, float] = {}
+        result: dict[int, SaleAdjustment] = {}
         for asset in sells.company_id:
+            window = asset._get_repurchase_window(self.crypto_rule)
+            if window is None:
+                continue
             history = History.search([("company_id", "=", asset.id)], order="date asc, id asc")
             operations = [
                 Operation(
@@ -175,19 +203,13 @@ class InvestingTaxYear(models.Model):
                     when=line.date,
                     kind=line.order_type,
                     shares=line.shares,
-                    gain=line.realized_profit if line.order_type == "sell" else 0.0,
+                    price=line.price,
+                    fee=line.fee,
                 )
                 for line in history
             ]
-            if asset.asset_type == "crypto":
-                # Not listed securities: no two-month rule (33.5.f). Prudent reading:
-                # a repurchase in the following year blocks the loss (33.5.e).
-                deferred.update(loss_deferrals(operations, None, CRYPTO_REPURCHASE_WINDOW))
-            else:
-                deferred.update(
-                    loss_deferrals(operations, LOSS_DEFERRAL_WINDOW, LOSS_DEFERRAL_WINDOW)
-                )
-        return deferred
+            result.update(repurchase_adjustments(operations, window))
+        return result
 
     def _compute_estimation(self) -> None:
         self.ensure_one()
@@ -212,6 +234,7 @@ class InvestingTaxYear(models.Model):
             "total_gains": total_gains,
             "total_losses": total_losses,
             "deferred_losses": sum(lines.mapped("deferred_loss")),
+            "released_losses": sum(lines.mapped("released_loss")),
             "net_gain": total_gains - total_losses,
             "has_crypto": "crypto" in sells.company_id.mapped("asset_type"),
             "has_foreign_currency": any(
@@ -272,11 +295,15 @@ class InvestingTaxYearLine(models.Model):
     price = fields.Float(related="history_id.price", string="Sale Price")
     gain = fields.Float(string="Gain / Loss", digits=AMOUNT_DIGITS)
     deferred_loss = fields.Float(digits=AMOUNT_DIGITS)
+    released_loss = fields.Float(
+        digits=AMOUNT_DIGITS,
+        help="Loss deferred in an earlier sale that this sale makes computable.",
+    )
     computable_gain = fields.Float(
         compute="_compute_computable_gain", store=True, digits=AMOUNT_DIGITS
     )
 
-    @api.depends("gain", "deferred_loss")
+    @api.depends("gain", "deferred_loss", "released_loss")
     def _compute_computable_gain(self) -> None:
         for line in self:
-            line.computable_gain = line.gain + line.deferred_loss
+            line.computable_gain = line.gain + line.deferred_loss - line.released_loss

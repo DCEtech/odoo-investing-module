@@ -27,4 +27,4 @@ for year in ref.EXPECTED:
         vals["other_savings_income"] = ref.OTHER_SAVINGS_INCOME_2025
     env["investing.tax.year"].create(vals).action_compute()  # noqa: F821
 env.cr.commit()  # noqa: F821
-print("Reference scenario loaded: 6 assets, 17 operations, fiscal years 2024 and 2025.")
+print("Reference scenario loaded: 9 assets, 27 operations, fiscal years 2024 and 2025.")

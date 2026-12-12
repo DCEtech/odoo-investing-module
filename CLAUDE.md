@@ -78,12 +78,16 @@ tests/                 test_tax_engine, test_fifo, test_tax_year
 ### Limitaciones conocidas (documentadas a propósito, no "arreglarlas" sin plan)
 
 - Compras/ventas en divisa extranjera no se convierten a EUR (los dividendos PDF sí).
-- Regla de los 2 meses según criterio DGT (V0913-08, V0183-23) en
-  `services/tax_engine.loss_deferrals`: compras anteriores solo cuentan hasta el saldo que
-  queda tras la venta, posteriores siempre, una compra no se usa para dos pérdidas.
-  No reintegra la pérdida diferida al vender las recompradas. No distingue cotizados
-  (2 meses) de no cotizados (1 año). Cripto: sin 33.5.f; lectura prudente 33.5.e (recompra
-  en el año siguiente), criterio no consolidado.
+- Reglas de recompra (art. 33.5 LIRPF) en `services/tax_engine.repurchase_adjustments`,
+  según DGT V0913-08 (texto oficial verificado; sus ejemplos son tests con las cifras de la
+  DGT): rehace el FIFO por activo, difiere la pérdida de las ÚLTIMAS unidades vendidas y la
+  libera al vender las recompradas en una venta definitiva (menos lo que esa venta recompra).
+  Ventana por activo (`investing.company._get_repurchase_window`): `listing` regulado o
+  equivalente (UE/EEE, NYSE, Nasdaq: DGT V0778-25) 2 meses; `other` (y fondos por defecto)
+  1 año antes/después (33.5.g). Cripto: sin 33.5.f/g; `crypto_rule` del ejercicio
+  (prudente 33.5.e: 1 año después / sin regla). Criterio cripto NO consolidado.
+- Tipos de activo: `stock`, `etf`, `fund`, `crypto`. El importador adivina por el nombre
+  (`services/asset_type.py`) y la resolución del ticker lo confirma con el quoteType de Yahoo.
 - Los dividendos registrados no entran solos en la estimación: van a mano en
   "Otros rendimientos del ahorro".
 - Escenario de referencia calculado a mano: `tests/reference_scenario.py` (lo usan el test

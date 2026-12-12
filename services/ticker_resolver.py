@@ -23,6 +23,7 @@ class TickerChoice:
     symbol: str
     confident: bool  # False -> the user should review it
     note: str
+    quote_type: str = "EQUITY"  # Yahoo quoteType: EQUITY, ETF or MUTUALFUND
 
 
 def choose_ticker(quotes: Iterable[dict]) -> TickerChoice | None:
@@ -31,19 +32,21 @@ def choose_ticker(quotes: Iterable[dict]) -> TickerChoice | None:
     :param quotes: Yahoo search "quotes" (dicts with ``symbol`` and ``quoteType``).
     :return: None when nothing tradable was found.
     """
-    symbols = [
-        quote["symbol"]
+    types = {
+        quote["symbol"]: quote.get("quoteType", "EQUITY")
         for quote in quotes
         if quote.get("symbol") and quote.get("quoteType", "EQUITY") in TRADABLE_TYPES
-    ]
+    }
+    symbols = list(types)
     if not symbols:
         return None
     for suffix in EUR_SUFFIXES:
         for symbol in symbols:
             if symbol.upper().endswith(suffix):
-                return TickerChoice(symbol, True, f"EUR listing ({suffix}).")
+                return TickerChoice(symbol, True, f"EUR listing ({suffix}).", types[symbol])
     return TickerChoice(
         symbols[0],
         False,
         "No EUR listing found: prices will be in another currency. Review the ticker.",
+        types[symbols[0]],
     )
