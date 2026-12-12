@@ -29,6 +29,10 @@ class TestChooseTicker(BaseCase):
         self.assertEqual(choice.symbol, "AAPL")
         self.assertFalse(choice.confident)
 
+    def test_quote_type_is_returned(self):
+        self.assertEqual(choose_ticker(MSCI_WORLD).quote_type, "ETF")
+        self.assertEqual(choose_ticker(APPLE).quote_type, "EQUITY")
+
     def test_nothing_tradable(self):
         self.assertIsNone(choose_ticker([{"symbol": "^GSPC", "quoteType": "INDEX"}]))
         self.assertIsNone(choose_ticker([]))
@@ -57,6 +61,8 @@ class TestTickerResolution(TransactionCase):
         apple = self.Asset.search([("isin", "=", "US0378331005")])
         btc = self.Asset.search([("crypto_symbol", "=", "BTC")])
         self.assertEqual((world.ticker_state, world.ticker), ("pending", "IE00B4L5Y983"))
+        # First guess from the name, before Yahoo answers.
+        self.assertEqual((world.asset_type, apple.asset_type), ("etf", "stock"))
         self.assertEqual(btc.ticker_state, "ok")  # BTC-EUR is already a Yahoo ticker
 
         with patch.object(YFinanceService, "search_isin", side_effect=self._search), \
@@ -64,6 +70,9 @@ class TestTickerResolution(TransactionCase):
             self.Asset._cron_resolve_pending_tickers()
         self.assertEqual((world.ticker, world.ticker_state), ("EUNL.DE", "ok"))
         self.assertEqual((apple.ticker, apple.ticker_state), ("AAPL", "review"))
+        # Yahoo's quoteType confirms the type; both listed -> 2-month window.
+        self.assertEqual((world.asset_type, apple.asset_type), ("etf", "stock"))
+        self.assertEqual((world.listing, apple.listing), ("regulated", "regulated"))
         # World + Apple after resolving, and BTC (valid ticker, never synced).
         self.assertEqual(sync.call_count, 3)
 

@@ -4,7 +4,7 @@
     'author': 'Daniel Cejudo Echeverry',
     'category': 'Finance',
     'license': 'LGPL-3',
-    'version': '19.0.1.6.0',
+    'version': '19.0.1.8.0',
     'website': 'https://github.com/DCEtech/odoo-investing-module',
     'depends': ['base', 'web'],
     # PDF import uses pypdf/PyPDF2, already a dependency of Odoo itself.

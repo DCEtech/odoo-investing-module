@@ -32,13 +32,19 @@
                 </header>
                 <sheet>
                     <div class="alert alert-info" role="alert">
-                        Indicative estimate, not tax advice. It does not include fees nor the
-                        conversion to EUR at each operation's exchange rate. Check it against
-                        your draft return (Renta Web / Modelo 210) or a tax advisor.
+                        Indicative estimate, not tax advice. It does not include the conversion
+                        to EUR at each operation's exchange rate. Check it against your draft
+                        return (Renta Web / Modelo 210) or a tax advisor.
                     </div>
                     <div class="alert alert-warning" role="alert" invisible="not has_foreign_currency">
                         Some sold assets are quoted in a currency other than EUR: gains are shown
                         in their original currency and the estimate is not reliable.
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="not has_crypto">
+                        Crypto losses: the two-month rule does not apply to them because they are
+                        not listed securities. Whether buying the same crypto again within the
+                        following year defers the loss (art. 33.5.e LIRPF) is not settled: choose
+                        the Crypto Criterion with your tax advisor.
                     </div>
                     <div class="oe_title">
                         <h1><field name="name" /></h1>
@@ -58,6 +64,11 @@
                                 readonly="state == 'computed'"
                             />
                             <field
+                                name="crypto_rule"
+                                invisible="regime != 'resident_common'"
+                                readonly="state == 'computed'"
+                            />
+                            <field
                                 name="nonresident_exempt"
                                 invisible="regime != 'non_resident'"
                                 readonly="state == 'computed'"
@@ -67,6 +78,7 @@
                             <field name="total_gains" />
                             <field name="total_losses" />
                             <field name="deferred_losses" />
+                            <field name="released_losses" />
                             <field name="net_gain" />
                             <field name="carryforward_used" invisible="regime != 'resident_common'" />
                             <field name="rcm_offset_used" invisible="regime != 'resident_common'" />
@@ -78,6 +90,7 @@
                             <field name="scale_id" />
                             <field name="computed_on" />
                             <field name="has_foreign_currency" invisible="1" />
+                            <field name="has_crypto" invisible="1" />
                         </group>
                     </group>
                     <notebook invisible="state == 'draft'">
@@ -90,6 +103,7 @@
                                     <field name="price" />
                                     <field name="gain" sum="Total" />
                                     <field name="deferred_loss" sum="Total" />
+                                    <field name="released_loss" sum="Total" />
                                     <field name="computable_gain" sum="Total" />
                                 </list>
                             </field>
