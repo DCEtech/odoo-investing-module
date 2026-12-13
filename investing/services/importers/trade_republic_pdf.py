@@ -21,7 +21,7 @@ from __future__ import annotations
 import hashlib
 import io
 import re
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
 from .base import (
@@ -111,7 +111,7 @@ def _to_utc(day: str, time: str | None) -> datetime:
         value = value.replace(hour=hours, minute=minutes)
     else:
         value = value.replace(hour=12)  # no time: midday avoids crossing the UTC date
-    return value.replace(tzinfo=BROKER_TZ).astimezone(UTC).replace(tzinfo=None)
+    return value.replace(tzinfo=BROKER_TZ).astimezone(timezone.utc).replace(tzinfo=None)
 
 
 class TradeRepublicPdfParser(BaseParser):

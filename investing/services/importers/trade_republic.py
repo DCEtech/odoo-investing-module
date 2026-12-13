@@ -19,7 +19,7 @@ reason, so the preview shows it instead of importing a wrong number.
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
 from .base import (
@@ -58,7 +58,7 @@ def _parse_datetime(row: dict[str, str]) -> datetime:
             raise ImportFormatError(f"Unrecognized date: {raw!r}") from exc
     if value.tzinfo is None:
         value = value.replace(tzinfo=BROKER_TZ)
-    return value.astimezone(UTC).replace(tzinfo=None)
+    return value.astimezone(timezone.utc).replace(tzinfo=None)
 
 
 class TradeRepublicParser(BaseParser):
