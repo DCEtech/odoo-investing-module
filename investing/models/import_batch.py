@@ -183,6 +183,18 @@ class InvestingImportBatch(models.Model):
             "Negative dividend (reversal): review manually.": self.env._(
                 "Negative dividend (reversal): review manually."
             ),
+            "Dividend cancelled by a later correction in the same file: not "
+            "imported. If it was imported before, delete it.": self.env._(
+                "Dividend cancelled by a later correction in the same file: not "
+                "imported. If it was imported before, delete it."
+            ),
+            "Reversal of a dividend in the same file: not imported.": self.env._(
+                "Reversal of a dividend in the same file: not imported."
+            ),
+            "Booking of another Trade Republic account (e.g. Junior): "
+            "not imported.": self.env._(
+                "Booking of another Trade Republic account (e.g. Junior): not imported."
+            ),
             "Booking type not supported yet (corporate action, "
             "interest...).": self.env._(
                 "Booking type not supported yet (corporate action, interest...)."

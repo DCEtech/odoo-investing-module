@@ -189,6 +189,12 @@ msgstr "Lote"
 #. module: investing
 #. odoo-python
 #: code:addons/investing/models/import_batch.py:0
+msgid "Booking of another Trade Republic account (e.g. Junior): not imported."
+msgstr "Movimiento de otra cuenta de Trade Republic (p. ej. Junior): no se importa."
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/models/import_batch.py:0
 msgid "Booking type not supported yet (corporate action, interest...)."
 msgstr "Tipo de operación todavía no soportado (operación corporativa, intereses...)."
 
@@ -574,6 +580,16 @@ msgstr "Nombre mostrado"
 #: model:ir.model.fields.selection,name:investing.selection__investing_import_batch_line__op_type__dividend
 msgid "Dividend"
 msgstr "Dividendo"
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/models/import_batch.py:0
+msgid ""
+"Dividend cancelled by a later correction in the same file: not imported. If "
+"it was imported before, delete it."
+msgstr ""
+"Dividendo anulado por una corrección posterior del mismo fichero: no se "
+"importa. Si ya se importó antes, bórralo."
 
 #. module: investing
 #: model:ir.actions.act_window,name:investing.investing_dividend_action
@@ -1415,6 +1431,12 @@ msgstr "Residente - IRPF (territorio común)"
 #: model_terms:ir.ui.view,arch_db:investing.investing_tax_year_view_form
 msgid "Result"
 msgstr "Resultado"
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/models/import_batch.py:0
+msgid "Reversal of a dividend in the same file: not imported."
+msgstr "Anulación de un dividendo del mismo fichero: no se importa."
 
 #. module: investing
 #. odoo-python

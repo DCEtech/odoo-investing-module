@@ -12,6 +12,9 @@ operations.
 
 - Trade Republic CSV (*Profile > Statements > Transaction export*), the
   preferred source.
+  Only the main account is imported (Junior accounts are listed, not
+  imported). When a dividend was corrected and the file has the original, its
+  reversal and the new booking, only the corrected dividend is imported.
 - Trade Republic PDF documents per operation, in Spanish, German, English or
   Italian. Foreign-currency dividends are converted to EUR with the exchange rate
   printed on the document.
