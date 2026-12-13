@@ -1,11 +1,16 @@
+# Copyright 2026 Daniel Cejudo Echeverry (RemontiaLabs)
+# License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 {
-    'name': 'Investing',
-    'summary': 'Portfolio and investment tracking for companies',
-    'author': 'Daniel Cejudo Echeverry',
-    'category': 'Finance',
-    'license': 'LGPL-3',
-    'version': '19.0.1.9.0',
-    'website': 'https://github.com/DCEtech/odoo-investing-module',
+    "name": "Investing",
+    "summary": "Investment portfolio with FIFO and Spanish tax estimate",
+    "version": "19.0.1.9.1",
+    "category": "Finance",
+    "website": "https://github.com/remontialabs/odoo-investing",
+    "author": "RemontiaLabs",
+    "maintainers": ["DCEtech"],
+    "license": "LGPL-3",
+    "images": ["static/description/main_screenshot.png"],
+    "development_status": "Beta",
     'depends': ['base', 'web'],
     # PDF import uses pypdf/PyPDF2, already a dependency of Odoo itself.
     'external_dependencies': {'python': ['yfinance']},
