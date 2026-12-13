@@ -220,6 +220,7 @@ class Portfolio(models.Model):
         action["context"] = {"default_company_id": self.company_id.id}
         return action
 
+    @api.depends('shares', 'company_id.current_price')
     def _compute_current_value(self):
         for record in self:
             record.current_value = record.shares * record.company_id.current_price

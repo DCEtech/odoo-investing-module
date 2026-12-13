@@ -77,3 +77,13 @@ class TestOperationWizard(InvestingCase):
         dates = self.env["investing.buy.sell.history"].search(
             [("company_id", "=", self.asset.id)]).mapped("date")
         self.assertEqual(dates, sorted(dates, reverse=True))
+
+    def test_position_value_follows_price_change(self):
+        self._buy(2, 100.0, "2026-01-10 10:00:00")
+        position = self._position()
+        self.asset.current_price = 150.0
+        self.assertAlmostEqual(position.current_value, 300.0)
+        self.assertAlmostEqual(position.profit_loss, 100.0)
+        self.asset.current_price = 120.0  # same transaction: must not keep 300
+        self.assertAlmostEqual(position.current_value, 240.0)
+        self.assertAlmostEqual(position.profit_loss, 40.0)
