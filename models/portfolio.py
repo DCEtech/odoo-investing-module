@@ -1,6 +1,7 @@
 from odoo import api, fields, models
 from odoo.exceptions import UserError
-from odoo.tools import float_compare, float_is_zero
+from odoo.tools import float_compare, float_is_zero, formatLang
+from odoo.tools.misc import get_lang
 
 # Precision used to compare share quantities (supports fractional crypto units).
 QTY_DIGITS = 8
@@ -88,6 +89,73 @@ class Portfolio(models.Model):
         )
         self.write({"shares": total_shares, "purchase_price": avg_price, "date": date})
 
+    def _open_lots(self, date):
+        """Buy lots of this asset still open and acquired on or before ``date``."""
+        self.ensure_one()
+        return self.env["investing.buy.sell.history"].search(
+            [
+                ("company_id", "=", self.company_id.id),
+                ("order_type", "=", "buy"),
+                ("remaining_shares", ">", 0),
+                ("date", "<=", date),
+            ],
+            order="date asc, id asc",  # deterministic tie-break for same-time buys
+        )
+
+    def _format_qty(self, value: float) -> str:
+        """Quantity in the user's language, without useless trailing zeros (0,00433)."""
+        # Same language as formatLang uses, so the decimal separator matches.
+        decimal = get_lang(self.env).decimal_point or "."
+        text = formatLang(self.env, value, digits=QTY_DIGITS, grouping=True)
+        if decimal in text:
+            text = text.rstrip("0").rstrip(decimal)
+        return text
+
+    def _held_on(self, date) -> float:
+        """Shares that can be sold on ``date`` (open lots acquired until then)."""
+        return sum(self._open_lots(date).mapped("remaining_shares"))
+
+    def _fifo_plan(self, shares: float, price: float, date, fee: float = 0.0):
+        """Result of selling ``shares`` on ``date``, WITHOUT writing anything.
+
+        Shared by :meth:`sell` and the operation wizard preview, so what the
+        user sees before confirming is exactly what will be recorded.
+
+        :return: ``(profit, [(lot, consumed shares), ...])`` in FIFO order.
+        """
+        self.ensure_one()
+        if float_compare(shares, 0.0, precision_digits=QTY_DIGITS) <= 0:
+            raise UserError(self.env._("The number of shares to sell must be positive."))
+        if price < 0:
+            raise UserError(self.env._("The sale price cannot be negative."))
+        if fee < 0:
+            raise UserError(self.env._("The fee cannot be negative."))
+        lots = self._open_lots(date)
+        available = sum(lots.mapped("remaining_shares"))
+        if float_compare(shares, available, precision_digits=QTY_DIGITS) > 0:
+            raise UserError(
+                self.env._(
+                    "You cannot sell %(shares)s shares of %(asset)s: only %(available)s "
+                    "were held on that date.",
+                    shares=self._format_qty(shares),
+                    asset=self.company_id.display_name,
+                    available=self._format_qty(available),
+                )
+            )
+        pending = shares
+        profit = 0.0
+        plan = []
+        for lot in lots:
+            if float_is_zero(pending, precision_digits=QTY_DIGITS):
+                break
+            consumed = min(lot.remaining_shares, pending)
+            profit += (price - lot.price) * consumed
+            if lot.fee and lot.shares:
+                profit -= lot.fee * consumed / lot.shares  # proportional buy fee
+            plan.append((lot, consumed))
+            pending -= consumed
+        return profit - fee, plan
+
     def sell(
         self, shares: float, price: float, date, fee: float = 0.0,
         extra_vals: dict | None = None,
@@ -103,49 +171,15 @@ class Portfolio(models.Model):
         :return: realized profit of the sale, net of fees.
         """
         self.ensure_one()
-        if float_compare(shares, 0.0, precision_digits=QTY_DIGITS) <= 0:
-            raise UserError(self.env._("The number of shares to sell must be positive."))
-        if price < 0:
-            raise UserError(self.env._("The sale price cannot be negative."))
         History = self.env["investing.buy.sell.history"]
-        lots = History.search(
-            [
-                ("company_id", "=", self.company_id.id),
-                ("order_type", "=", "buy"),
-                ("remaining_shares", ">", 0),
-                ("date", "<=", date),
-            ],
-            order="date asc, id asc",  # deterministic tie-break for same-time buys
-        )
-        available = sum(lots.mapped("remaining_shares"))
-        if float_compare(shares, available, precision_digits=QTY_DIGITS) > 0:
-            raise UserError(
-                self.env._(
-                    "You cannot sell %(shares)s shares of %(asset)s: only %(available)s "
-                    "were held on that date.",
-                    shares=shares,
-                    asset=self.company_id.display_name,
-                    available=available,
-                )
-            )
-
-        pending = shares
-        profit = 0.0
-        for lot in lots:
-            if float_is_zero(pending, precision_digits=QTY_DIGITS):
-                break
-            consumed = min(lot.remaining_shares, pending)
-            profit += (price - lot.price) * consumed
-            if lot.fee and lot.shares:
-                profit -= lot.fee * consumed / lot.shares  # proportional buy fee
+        profit, plan = self._fifo_plan(shares, price, date, fee)
+        for lot, consumed in plan:
             remaining = lot.remaining_shares - consumed
             # Avoid "ghost" lots of 1e-15 shares caused by float arithmetic.
             lot.remaining_shares = (
                 0.0 if float_is_zero(remaining, precision_digits=QTY_DIGITS) else remaining
             )
-            pending -= consumed
 
-        profit -= fee
         History.create(
             [
                 {
@@ -179,15 +213,12 @@ class Portfolio(models.Model):
         )
         return profit
 
-    def action_open_sell_wizard(self):
+    def action_new_operation(self):
+        """Open the operation wizard for this asset."""
         self.ensure_one()
-        return {
-            'type': 'ir.actions.act_window',
-            'res_model': 'investing.portfolio.sell.wizard',
-            'view_mode': 'form',
-            'target': 'new',
-            'context': {'default_portfolio_id': self.id}
-        }
+        action = self.env["ir.actions.act_window"]._for_xml_id("investing.action_operation_wizard")
+        action["context"] = {"default_company_id": self.company_id.id}
+        return action
 
     @api.depends('shares', 'company_id.current_price')
     def _compute_current_value(self):

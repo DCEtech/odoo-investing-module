@@ -88,6 +88,13 @@ tests/                 test_tax_engine, test_fifo, test_tax_year
   (prudente 33.5.e: 1 año después / sin regla). Criterio cripto NO consolidado.
 - Tipos de activo: `stock`, `etf`, `fund`, `crypto`. El importador adivina por el nombre
   (`services/asset_type.py`) y la resolución del ticker lo confirma con el quoteType de Yahoo.
+- Operaciones manuales: solo por el asistente `investing.operation.wizard` (botón
+  "Nueva operación": primero Compra/Venta). La posición de Cartera es de solo lectura (se
+  deriva del historial). La vista previa de la venta usa `investing.portfolio._fifo_plan`,
+  el mismo cálculo que `sell()`: nunca dupliques el FIFO en otro sitio.
+- Odoo 19, decimales de cantidades: las listas leen `minDigits` y los formularios
+  `min_display_digits`; pon ambas opciones (`{'digits': [16, 8], 'minDigits': 2,
+  'min_display_digits': 2}`).
 - Los dividendos registrados no entran solos en la estimación: van a mano en
   "Otros rendimientos del ahorro".
 - Escenario de referencia calculado a mano: `tests/reference_scenario.py` (lo usan el test

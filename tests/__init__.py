@@ -12,3 +12,4 @@ from . import test_i18n
 from . import test_live_price
 from . import test_reference_scenario
 from . import test_asset_type
+from . import test_operation_wizard

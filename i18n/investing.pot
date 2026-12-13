@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 11:01+0000\n"
-"PO-Revision-Date: 2026-12-12 11:01+0000\n"
+"POT-Creation-Date: 2026-12-13 18:22+0000\n"
+"PO-Revision-Date: 2026-12-13 18:22+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -118,6 +118,11 @@ msgid "All"
 msgstr ""
 
 #. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_operation_wizard__allowed_company_ids
+msgid "Allowed Company"
+msgstr ""
+
+#. module: investing
 #: model:ir.model.fields.selection,name:investing.selection__investing_import_batch_line__status__duplicate
 msgid "Already imported"
 msgstr ""
@@ -152,6 +157,7 @@ msgstr ""
 #. module: investing
 #: model:ir.model.fields,field_description:investing.field_investing_dividend__company_id
 #: model:ir.model.fields,field_description:investing.field_investing_import_batch_line__company_id
+#: model:ir.model.fields,field_description:investing.field_investing_operation_wizard__company_id
 #: model:ir.model.fields,field_description:investing.field_investing_tax_year_line__company_id
 #: model_terms:ir.ui.view,arch_db:investing.investing_dividend_view_search
 msgid "Asset"
@@ -170,7 +176,7 @@ msgid ""
 msgstr ""
 
 #. module: investing
-#: model:ir.model.fields,field_description:investing.field_investing_portfolio_sell_wizard__available_shares
+#: model:ir.model.fields,field_description:investing.field_investing_operation_wizard__available_shares
 msgid "Available Shares"
 msgstr ""
 
@@ -215,6 +221,13 @@ msgid ""
 msgstr ""
 
 #. module: investing
+#: model:ir.model.fields,help:investing.field_investing_operation_wizard__fee
+msgid ""
+"Broker fee. Buy: added to the cost. Sell: subtracted from the proceeds (art."
+" 35 LIRPF)."
+msgstr ""
+
+#. module: investing
 #: model:ir.model.fields,help:investing.field_investing_buy_sell_history__external_id
 msgid "Broker's booking id."
 msgstr ""
@@ -222,6 +235,7 @@ msgstr ""
 #. module: investing
 #: model:ir.model.fields.selection,name:investing.selection__investing_buy_sell_history__order_type__buy
 #: model:ir.model.fields.selection,name:investing.selection__investing_import_batch_line__op_type__buy
+#: model:ir.model.fields.selection,name:investing.selection__investing_operation_wizard__operation_type__buy
 #: model_terms:ir.ui.view,arch_db:investing.buy_sell_history_search
 msgid "Buy"
 msgstr ""
@@ -234,7 +248,7 @@ msgstr ""
 
 #. module: investing
 #: model_terms:ir.ui.view,arch_db:investing.investing_import_statement_wizard_view_form
-#: model_terms:ir.ui.view,arch_db:investing.view_sell_wizard_form
+#: model_terms:ir.ui.view,arch_db:investing.view_operation_wizard_form
 msgid "Cancel"
 msgstr ""
 
@@ -248,6 +262,17 @@ msgstr ""
 #. module: investing
 #: model:ir.model.fields,field_description:investing.field_investing_tax_year__carryforward_used
 msgid "Carryforward Used"
+msgstr ""
+
+#. module: investing
+#: model_terms:ir.ui.view,arch_db:investing.view_operation_wizard_form
+msgid "Choose first whether you are recording a buy or a sell."
+msgstr ""
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/wizard/operation_wizard.py:0
+msgid "Choose whether it is a buy or a sell."
 msgstr ""
 
 #. module: investing
@@ -305,8 +330,8 @@ msgid "Configuration"
 msgstr ""
 
 #. module: investing
-#: model_terms:ir.ui.view,arch_db:investing.view_sell_wizard_form
-msgid "Confirm Sell"
+#: model_terms:ir.ui.view,arch_db:investing.view_operation_wizard_form
+msgid "Confirm"
 msgstr ""
 
 #. module: investing
@@ -394,8 +419,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:investing.field_investing_import_batch__create_uid
 #: model:ir.model.fields,field_description:investing.field_investing_import_batch_line__create_uid
 #: model:ir.model.fields,field_description:investing.field_investing_import_statement_wizard__create_uid
+#: model:ir.model.fields,field_description:investing.field_investing_operation_wizard__create_uid
 #: model:ir.model.fields,field_description:investing.field_investing_portfolio__create_uid
-#: model:ir.model.fields,field_description:investing.field_investing_portfolio_sell_wizard__create_uid
 #: model:ir.model.fields,field_description:investing.field_investing_price_history__create_uid
 #: model:ir.model.fields,field_description:investing.field_investing_tax_scale__create_uid
 #: model:ir.model.fields,field_description:investing.field_investing_tax_scale_line__create_uid
@@ -411,8 +436,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:investing.field_investing_import_batch__create_date
 #: model:ir.model.fields,field_description:investing.field_investing_import_batch_line__create_date
 #: model:ir.model.fields,field_description:investing.field_investing_import_statement_wizard__create_date
+#: model:ir.model.fields,field_description:investing.field_investing_operation_wizard__create_date
 #: model:ir.model.fields,field_description:investing.field_investing_portfolio__create_date
-#: model:ir.model.fields,field_description:investing.field_investing_portfolio_sell_wizard__create_date
 #: model:ir.model.fields,field_description:investing.field_investing_price_history__create_date
 #: model:ir.model.fields,field_description:investing.field_investing_tax_scale__create_date
 #: model:ir.model.fields,field_description:investing.field_investing_tax_scale_line__create_date
@@ -490,7 +515,7 @@ msgstr ""
 #. module: investing
 #: model:ir.model.fields,field_description:investing.field_investing_dividend__date
 #: model:ir.model.fields,field_description:investing.field_investing_import_batch_line__date
-#: model:ir.model.fields,field_description:investing.field_investing_portfolio_sell_wizard__date
+#: model:ir.model.fields,field_description:investing.field_investing_operation_wizard__date
 #: model:ir.model.fields,field_description:investing.field_investing_price_history__date
 #: model_terms:ir.ui.view,arch_db:investing.investing_dividend_view_search
 msgid "Date"
@@ -532,9 +557,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:investing.field_investing_import_batch__display_name
 #: model:ir.model.fields,field_description:investing.field_investing_import_batch_line__display_name
 #: model:ir.model.fields,field_description:investing.field_investing_import_statement_wizard__display_name
+#: model:ir.model.fields,field_description:investing.field_investing_operation_wizard__display_name
 #: model:ir.model.fields,field_description:investing.field_investing_performance__display_name
 #: model:ir.model.fields,field_description:investing.field_investing_portfolio__display_name
-#: model:ir.model.fields,field_description:investing.field_investing_portfolio_sell_wizard__display_name
 #: model:ir.model.fields,field_description:investing.field_investing_price_history__display_name
 #: model:ir.model.fields,field_description:investing.field_investing_tax_scale__display_name
 #: model:ir.model.fields,field_description:investing.field_investing_tax_scale_line__display_name
@@ -582,6 +607,11 @@ msgid "Estimate the tax due for a fiscal year"
 msgstr ""
 
 #. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_operation_wizard__estimated_profit
+msgid "Estimated Result"
+msgstr ""
+
+#. module: investing
 #: model:ir.model.fields,help:investing.field_investing_buy_sell_history__savings_plan
 msgid "Executed by a broker savings plan."
 msgstr ""
@@ -599,8 +629,21 @@ msgid "External"
 msgstr ""
 
 #. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_operation_wizard__fifo_cost
+msgid "FIFO Cost"
+msgstr ""
+
+#. module: investing
+#: model_terms:ir.ui.view,arch_db:investing.view_operation_wizard_form
+msgid ""
+"FIFO result of this sale (oldest shares first, fees included). The fiscal\n"
+"                        year may still defer part of a loss because of a repurchase."
+msgstr ""
+
+#. module: investing
 #: model:ir.model.fields,field_description:investing.field_investing_buy_sell_history__fee
 #: model:ir.model.fields,field_description:investing.field_investing_import_batch_line__fee
+#: model:ir.model.fields,field_description:investing.field_investing_operation_wizard__fee
 msgid "Fee"
 msgstr ""
 
@@ -623,6 +666,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/investing/models/import_batch.py:0
 msgid "Files that could not be read:"
+msgstr ""
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/wizard/operation_wizard.py:0
+msgid "Fill in the asset and the date."
 msgstr ""
 
 #. module: investing
@@ -695,9 +744,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:investing.field_investing_import_batch__id
 #: model:ir.model.fields,field_description:investing.field_investing_import_batch_line__id
 #: model:ir.model.fields,field_description:investing.field_investing_import_statement_wizard__id
+#: model:ir.model.fields,field_description:investing.field_investing_operation_wizard__id
 #: model:ir.model.fields,field_description:investing.field_investing_performance__id
 #: model:ir.model.fields,field_description:investing.field_investing_portfolio__id
-#: model:ir.model.fields,field_description:investing.field_investing_portfolio_sell_wizard__id
 #: model:ir.model.fields,field_description:investing.field_investing_price_history__id
 #: model:ir.model.fields,field_description:investing.field_investing_tax_scale__id
 #: model:ir.model.fields,field_description:investing.field_investing_tax_scale_line__id
@@ -894,8 +943,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:investing.field_investing_import_batch__write_uid
 #: model:ir.model.fields,field_description:investing.field_investing_import_batch_line__write_uid
 #: model:ir.model.fields,field_description:investing.field_investing_import_statement_wizard__write_uid
+#: model:ir.model.fields,field_description:investing.field_investing_operation_wizard__write_uid
 #: model:ir.model.fields,field_description:investing.field_investing_portfolio__write_uid
-#: model:ir.model.fields,field_description:investing.field_investing_portfolio_sell_wizard__write_uid
 #: model:ir.model.fields,field_description:investing.field_investing_price_history__write_uid
 #: model:ir.model.fields,field_description:investing.field_investing_tax_scale__write_uid
 #: model:ir.model.fields,field_description:investing.field_investing_tax_scale_line__write_uid
@@ -911,8 +960,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:investing.field_investing_import_batch__write_date
 #: model:ir.model.fields,field_description:investing.field_investing_import_batch_line__write_date
 #: model:ir.model.fields,field_description:investing.field_investing_import_statement_wizard__write_date
+#: model:ir.model.fields,field_description:investing.field_investing_operation_wizard__write_date
 #: model:ir.model.fields,field_description:investing.field_investing_portfolio__write_date
-#: model:ir.model.fields,field_description:investing.field_investing_portfolio_sell_wizard__write_date
 #: model:ir.model.fields,field_description:investing.field_investing_price_history__write_date
 #: model:ir.model.fields,field_description:investing.field_investing_tax_scale__write_date
 #: model:ir.model.fields,field_description:investing.field_investing_tax_scale_line__write_date
@@ -1067,6 +1116,18 @@ msgid ""
 msgstr ""
 
 #. module: investing
+#: model:ir.actions.act_window,name:investing.action_operation_wizard
+#: model_terms:ir.ui.view,arch_db:investing.view_portfolio_form
+#: model_terms:ir.ui.view,arch_db:investing.view_portfolio_tree
+msgid "New Operation"
+msgstr ""
+
+#. module: investing
+#: model:ir.model,name:investing.model_investing_operation_wizard
+msgid "New buy or sell operation"
+msgstr ""
+
+#. module: investing
 #. odoo-python
 #: code:addons/investing/models/import_batch.py:0
 msgid "No ISIN found in the document."
@@ -1125,8 +1186,8 @@ msgid "Nothing new to import: every operation is already registered."
 msgstr ""
 
 #. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_operation_wizard__shares
 #: model:ir.model.fields,field_description:investing.field_investing_portfolio__shares
-#: model:ir.model.fields,field_description:investing.field_investing_portfolio_sell_wizard__shares
 msgid "Number of Shares"
 msgstr ""
 
@@ -1148,6 +1209,11 @@ msgstr ""
 #. module: investing
 #: model:ir.model.fields,field_description:investing.field_investing_import_batch_line__op_type
 msgid "Op Type"
+msgstr ""
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_operation_wizard__operation_type
+msgid "Operation"
 msgstr ""
 
 #. module: investing
@@ -1201,7 +1267,6 @@ msgstr ""
 
 #. module: investing
 #: model:ir.actions.act_window,name:investing.action_investing_portfolio
-#: model:ir.model.fields,field_description:investing.field_investing_portfolio_sell_wizard__portfolio_id
 #: model:ir.ui.menu,name:investing.menu_investing_portfolio
 msgid "Portfolio"
 msgstr ""
@@ -1218,6 +1283,11 @@ msgid "Preview"
 msgstr ""
 
 #. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_operation_wizard__preview_error
+msgid "Preview Error"
+msgstr ""
+
+#. module: investing
 #. odoo-python
 #: code:addons/investing/models/import_batch.py:0
 msgid "Preview the file before importing it."
@@ -1225,7 +1295,6 @@ msgstr ""
 
 #. module: investing
 #: model:ir.model.fields,field_description:investing.field_investing_import_batch_line__price
-#: model:ir.model.fields,field_description:investing.field_investing_portfolio_sell_wizard__price
 msgid "Price"
 msgstr ""
 
@@ -1236,7 +1305,13 @@ msgstr ""
 
 #. module: investing
 #: model:ir.model.fields,field_description:investing.field_investing_buy_sell_history__price
+#: model:ir.model.fields,field_description:investing.field_investing_operation_wizard__price
 msgid "Price per Share"
+msgstr ""
+
+#. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_operation_wizard__proceeds
+msgid "Proceeds"
 msgstr ""
 
 #. module: investing
@@ -1404,8 +1479,8 @@ msgstr ""
 #. module: investing
 #: model:ir.model.fields.selection,name:investing.selection__investing_buy_sell_history__order_type__sell
 #: model:ir.model.fields.selection,name:investing.selection__investing_import_batch_line__op_type__sell
+#: model:ir.model.fields.selection,name:investing.selection__investing_operation_wizard__operation_type__sell
 #: model_terms:ir.ui.view,arch_db:investing.buy_sell_history_search
-#: model_terms:ir.ui.view,arch_db:investing.view_portfolio_form
 msgid "Sell"
 msgstr ""
 
@@ -1414,6 +1489,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:investing.field_investing_import_batch_line__shares
 #: model:ir.model.fields,field_description:investing.field_investing_tax_year_line__shares
 msgid "Shares"
+msgstr ""
+
+#. module: investing
+#: model:ir.model.fields,help:investing.field_investing_operation_wizard__available_shares
+msgid ""
+"Shares held on the chosen date (only lots bought until then can be sold)."
 msgstr ""
 
 #. module: investing
@@ -1454,6 +1535,7 @@ msgstr ""
 
 #. module: investing
 #: model:ir.model.fields,field_description:investing.field_investing_import_batch__summary
+#: model_terms:ir.ui.view,arch_db:investing.view_operation_wizard_form
 msgid "Summary"
 msgstr ""
 
@@ -1531,6 +1613,14 @@ msgstr ""
 
 #. module: investing
 #. odoo-python
+#: code:addons/investing/models/buy_sell_history.py:0
+#: code:addons/investing/models/portfolio.py:0
+#: code:addons/investing/wizard/operation_wizard.py:0
+msgid "The fee cannot be negative."
+msgstr ""
+
+#. module: investing
+#. odoo-python
 #: code:addons/investing/models/import_batch.py:0
 msgid "The file has no rows."
 msgstr ""
@@ -1554,6 +1644,13 @@ msgstr ""
 
 #. module: investing
 #. odoo-python
+#: code:addons/investing/models/buy_sell_history.py:0
+#: code:addons/investing/wizard/operation_wizard.py:0
+msgid "The number of shares must be positive."
+msgstr ""
+
+#. module: investing
+#. odoo-python
 #: code:addons/investing/models/portfolio.py:0
 msgid "The number of shares to sell must be positive."
 msgstr ""
@@ -1568,6 +1665,20 @@ msgstr ""
 #. odoo-python
 #: code:addons/investing/models/import_batch.py:0
 msgid "The position row (quantity, price, amount) was not found."
+msgstr ""
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/models/buy_sell_history.py:0
+#: code:addons/investing/wizard/operation_wizard.py:0
+msgid "The price cannot be negative."
+msgstr ""
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/models/buy_sell_history.py:0
+#: code:addons/investing/wizard/operation_wizard.py:0
+msgid "The purchase price must be positive."
 msgstr ""
 
 #. module: investing
@@ -1665,6 +1776,11 @@ msgid "Total"
 msgstr ""
 
 #. module: investing
+#: model:ir.model.fields,field_description:investing.field_investing_operation_wizard__total_cost
+msgid "Total Cost"
+msgstr ""
+
+#. module: investing
 #: model:ir.model.fields,field_description:investing.field_investing_tax_year__total_gains
 msgid "Total Gains"
 msgstr ""
@@ -1737,11 +1853,6 @@ msgid "Withholding Tax"
 msgstr ""
 
 #. module: investing
-#: model:ir.model,name:investing.model_investing_portfolio_sell_wizard
-msgid "Wizard in portfolio for sell action"
-msgstr ""
-
-#. module: investing
 #: model_terms:ir.ui.view,arch_db:investing.buy_sell_history_search
 #: model_terms:ir.ui.view,arch_db:investing.investing_dividend_view_search
 msgid "Year"
@@ -1753,6 +1864,12 @@ msgstr ""
 msgid ""
 "You cannot sell %(shares)s shares of %(asset)s: only %(available)s were held"
 " on that date."
+msgstr ""
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/wizard/operation_wizard.py:0
+msgid "You do not hold this asset."
 msgstr ""
 
 #. module: investing
