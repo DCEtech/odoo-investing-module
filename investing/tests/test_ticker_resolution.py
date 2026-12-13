@@ -94,10 +94,16 @@ class TestTickerResolution(TransactionCase):
             }
         )
         asset.ticker_state = "pending"
-        with patch.object(
-            YFinanceService, "search_isin", side_effect=ConnectionError("down")
+        with (
+            patch.object(
+                YFinanceService, "search_isin", side_effect=ConnectionError("down")
+            ),
+            self.assertLogs(
+                "odoo.addons.investing.models.company", level="WARNING"
+            ) as logs,
         ):
             self.Asset._cron_resolve_pending_tickers()
+        self.assertIn("Ticker/price sync failed for X: down", logs.output[0])
         self.assertEqual(asset.ticker_state, "pending")
         self.assertIn("down", asset.ticker_note)
 

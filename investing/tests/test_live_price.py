@@ -111,8 +111,14 @@ class TestLivePriceServer(TransactionCase):
                 raise ConnectionError("down")
             return 102.0
 
-        with patch.object(YFinanceService, "get_last_price", side_effect=last_price):
+        with (
+            patch.object(YFinanceService, "get_last_price", side_effect=last_price),
+            self.assertLogs(
+                "odoo.addons.investing.models.company", level="WARNING"
+            ) as logs,
+        ):
             self.Asset._cron_refresh_prices()
+        self.assertIn("Price refresh failed for Bitcoin: down", logs.output[0])
         self.assertEqual(self.btc.current_price, 80000.0)
         self.assertEqual(self.etf.current_price, 102.0)
 
