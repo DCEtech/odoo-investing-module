@@ -237,19 +237,19 @@ msgstr "Identificador de la operación en el bróker."
 #: model:ir.model.fields.selection,name:investing.selection__investing_buy_sell_history__order_type__buy
 #: model:ir.model.fields.selection,name:investing.selection__investing_import_batch_line__op_type__buy
 #: model:ir.model.fields.selection,name:investing.selection__investing_operation_wizard__operation_type__buy
-#: model_terms:ir.ui.view,arch_db:investing.buy_sell_history_search
+#: model_terms:ir.ui.view,arch_db:investing.investing_buy_sell_history_view_search
 msgid "Buy"
 msgstr "Compra"
 
 #. module: investing
-#: model:ir.actions.act_window,name:investing.action_investing_buy_sell_history
-#: model:ir.ui.menu,name:investing.menu_investing_buy_sell_history
+#: model:ir.actions.act_window,name:investing.investing_buy_sell_history_action
+#: model:ir.ui.menu,name:investing.investing_buy_sell_history_menu
 msgid "Buy/Sell History"
 msgstr "Historial de compras/ventas"
 
 #. module: investing
 #: model_terms:ir.ui.view,arch_db:investing.investing_import_statement_wizard_view_form
-#: model_terms:ir.ui.view,arch_db:investing.view_operation_wizard_form
+#: model_terms:ir.ui.view,arch_db:investing.investing_operation_wizard_view_form
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -266,7 +266,7 @@ msgid "Carryforward Used"
 msgstr "Compensación aplicada de años anteriores"
 
 #. module: investing
-#: model_terms:ir.ui.view,arch_db:investing.view_operation_wizard_form
+#: model_terms:ir.ui.view,arch_db:investing.investing_operation_wizard_view_form
 msgid "Choose first whether you are recording a buy or a sell."
 msgstr "Elige primero si vas a registrar una compra o una venta."
 
@@ -282,8 +282,8 @@ msgid "Close Price"
 msgstr "Precio de cierre"
 
 #. module: investing
-#: model:ir.actions.act_window,name:investing.action_investing_company
-#: model:ir.ui.menu,name:investing.menu_investing_companies
+#: model:ir.actions.act_window,name:investing.investing_company_action
+#: model:ir.ui.menu,name:investing.investing_company_menu
 msgid "Companies"
 msgstr "Valores"
 
@@ -291,12 +291,12 @@ msgstr "Valores"
 #: model:ir.model.fields,field_description:investing.field_investing_buy_sell_history__company_id
 #: model:ir.model.fields,field_description:investing.field_investing_portfolio__company_id
 #: model:ir.model.fields,field_description:investing.field_investing_price_history__company_id
-#: model_terms:ir.ui.view,arch_db:investing.buy_sell_history_search
+#: model_terms:ir.ui.view,arch_db:investing.investing_buy_sell_history_view_search
 msgid "Company"
 msgstr "Valor"
 
 #. module: investing
-#: model_terms:ir.ui.view,arch_db:investing.view_investing_company_form
+#: model_terms:ir.ui.view,arch_db:investing.investing_company_view_form
 msgid "Company Info"
 msgstr "Datos del valor"
 
@@ -331,12 +331,12 @@ msgid "Configuration"
 msgstr "Configuración"
 
 #. module: investing
-#: model_terms:ir.ui.view,arch_db:investing.view_operation_wizard_form
+#: model_terms:ir.ui.view,arch_db:investing.investing_operation_wizard_view_form
 msgid "Confirm"
 msgstr "Confirmar"
 
 #. module: investing
-#: model_terms:ir.ui.view,arch_db:investing.view_investing_company_form
+#: model_terms:ir.ui.view,arch_db:investing.investing_company_view_form
 msgid "Confirm Ticker"
 msgstr "Confirmar ticker"
 
@@ -635,7 +635,7 @@ msgid "FIFO Cost"
 msgstr "Coste FIFO"
 
 #. module: investing
-#: model_terms:ir.ui.view,arch_db:investing.view_operation_wizard_form
+#: model_terms:ir.ui.view,arch_db:investing.investing_operation_wizard_view_form
 msgid ""
 "FIFO result of this sale (oldest shares first, fees included). The fiscal\n"
 "                        year may still defer part of a loss because of a repurchase."
@@ -676,7 +676,7 @@ msgid "Fill in the asset and the date."
 msgstr "Indica el valor y la fecha."
 
 #. module: investing
-#: model_terms:ir.ui.view,arch_db:investing.view_investing_company_form
+#: model_terms:ir.ui.view,arch_db:investing.investing_company_view_form
 msgid "Find Ticker from ISIN"
 msgstr "Buscar ticker por ISIN"
 
@@ -843,7 +843,7 @@ msgid "Invested capital"
 msgstr "Capital invertido"
 
 #. module: investing
-#: model:ir.ui.menu,name:investing.menu_investing_root
+#: model:ir.ui.menu,name:investing.investing_menu_root
 msgid "Investing"
 msgstr "Inversiones"
 
@@ -1058,7 +1058,7 @@ msgid "Market"
 msgstr "Mercado"
 
 #. module: investing
-#: model_terms:ir.ui.view,arch_db:investing.view_investing_company_form
+#: model_terms:ir.ui.view,arch_db:investing.investing_company_view_form
 msgid "Market Data"
 msgstr "Datos de mercado"
 
@@ -1117,9 +1117,9 @@ msgid ""
 msgstr "Rendimientos netos positivos del capital del año que tributan en la base del ahorro (dividendos, intereses). Las inversiones se suman encima."
 
 #. module: investing
-#: model:ir.actions.act_window,name:investing.action_operation_wizard
-#: model_terms:ir.ui.view,arch_db:investing.view_portfolio_form
-#: model_terms:ir.ui.view,arch_db:investing.view_portfolio_tree
+#: model:ir.actions.act_window,name:investing.investing_operation_wizard_action
+#: model_terms:ir.ui.view,arch_db:investing.investing_portfolio_view_form
+#: model_terms:ir.ui.view,arch_db:investing.investing_portfolio_view_list
 msgid "New Operation"
 msgstr "Nueva operación"
 
@@ -1256,7 +1256,7 @@ msgstr "Parámetros"
 #. module: investing
 #: model:ir.actions.client,name:investing.investing_performance_action
 #: model:ir.ui.menu,name:investing.investing_performance_menu
-#: model_terms:ir.ui.view,arch_db:investing.view_portfolio_form
+#: model_terms:ir.ui.view,arch_db:investing.investing_portfolio_view_form
 msgid "Performance"
 msgstr "Rendimiento"
 
@@ -1267,13 +1267,13 @@ msgid "Period"
 msgstr "Periodo"
 
 #. module: investing
-#: model:ir.actions.act_window,name:investing.action_investing_portfolio
-#: model:ir.ui.menu,name:investing.menu_investing_portfolio
+#: model:ir.actions.act_window,name:investing.investing_portfolio_action
+#: model:ir.ui.menu,name:investing.investing_portfolio_menu
 msgid "Portfolio"
 msgstr "Cartera"
 
 #. module: investing
-#: model_terms:ir.ui.view,arch_db:investing.view_portfolio_form
+#: model_terms:ir.ui.view,arch_db:investing.investing_portfolio_view_form
 msgid "Position"
 msgstr "Posición"
 
@@ -1300,7 +1300,7 @@ msgid "Price"
 msgstr "Precio"
 
 #. module: investing
-#: model:ir.actions.act_window,name:investing.action_investing_price_history
+#: model:ir.actions.act_window,name:investing.investing_price_history_action
 msgid "Price History"
 msgstr "Histórico de precios"
 
@@ -1481,7 +1481,7 @@ msgstr "Valor cotizado"
 #: model:ir.model.fields.selection,name:investing.selection__investing_buy_sell_history__order_type__sell
 #: model:ir.model.fields.selection,name:investing.selection__investing_import_batch_line__op_type__sell
 #: model:ir.model.fields.selection,name:investing.selection__investing_operation_wizard__operation_type__sell
-#: model_terms:ir.ui.view,arch_db:investing.buy_sell_history_search
+#: model_terms:ir.ui.view,arch_db:investing.investing_buy_sell_history_view_search
 msgid "Sell"
 msgstr "Venta"
 
@@ -1536,7 +1536,7 @@ msgstr "Acción"
 
 #. module: investing
 #: model:ir.model.fields,field_description:investing.field_investing_import_batch__summary
-#: model_terms:ir.ui.view,arch_db:investing.view_operation_wizard_form
+#: model_terms:ir.ui.view,arch_db:investing.investing_operation_wizard_view_form
 msgid "Summary"
 msgstr "Resumen"
 
@@ -1547,12 +1547,12 @@ msgid "Supporting Document"
 msgstr "Justificante"
 
 #. module: investing
-#: model:ir.actions.server,name:investing.action_server_sync_all
+#: model:ir.actions.server,name:investing.investing_company_action_sync_all
 msgid "Sync All Companies"
 msgstr "Sincronizar todos los valores"
 
 #. module: investing
-#: model_terms:ir.ui.view,arch_db:investing.view_investing_company_form
+#: model_terms:ir.ui.view,arch_db:investing.investing_company_view_form
 msgid "Sync Data"
 msgstr "Sincronizar datos"
 
@@ -1860,7 +1860,7 @@ msgid "Withholding Tax"
 msgstr "Retención"
 
 #. module: investing
-#: model_terms:ir.ui.view,arch_db:investing.buy_sell_history_search
+#: model_terms:ir.ui.view,arch_db:investing.investing_buy_sell_history_view_search
 #: model_terms:ir.ui.view,arch_db:investing.investing_dividend_view_search
 msgid "Year"
 msgstr "Año"

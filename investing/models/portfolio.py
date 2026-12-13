@@ -255,7 +255,7 @@ class Portfolio(models.Model):
         """Open the operation wizard for this asset."""
         self.ensure_one()
         action = self.env["ir.actions.act_window"]._for_xml_id(
-            "investing.action_operation_wizard"
+            "investing.investing_operation_wizard_action"
         )
         action["context"] = {"default_company_id": self.company_id.id}
         return action

@@ -255,7 +255,7 @@ class TestLivePriceUi(InvestingUiCase):
 
     def test_portfolio_list_shows_live_value(self):
         self._run(
-            "investing.action_investing_portfolio",
+            "investing.investing_portfolio_action",
             """
             const ws = await wait(() => window.__sockets[0], "socket opened");
             await wait(() => ws.sent.length, "subscription");

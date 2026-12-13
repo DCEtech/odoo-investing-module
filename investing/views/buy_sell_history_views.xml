@@ -1,5 +1,5 @@
 <odoo>
-    <record id="buy_sell_history_tree" model="ir.ui.view">
+    <record id="investing_buy_sell_history_view_list" model="ir.ui.view">
         <field name="name">view_buy_sell_history_tree</field>
         <field name="model">investing.buy.sell.history</field>
         <field name="arch" type="xml">
@@ -30,7 +30,7 @@
             </list>
         </field>
     </record>
-    <record id="buy_sell_history_form" model="ir.ui.view">
+    <record id="investing_buy_sell_history_view_form" model="ir.ui.view">
         <field name="name">view_buy_sell_history_form</field>
         <field name="model">investing.buy.sell.history</field>
         <field name="arch" type="xml">
@@ -59,7 +59,7 @@
             </form>
         </field>
     </record>
-    <record id="buy_sell_history_search" model="ir.ui.view">
+    <record id="investing_buy_sell_history_view_search" model="ir.ui.view">
         <field name="name">view_buy_sell_history_search</field>
         <field name="model">investing.buy.sell.history</field>
         <field name="arch" type="xml">
@@ -125,7 +125,7 @@
         <field name="context">{'search_default_group_by_company': 1}</field>
     </record>
 
-    <record id="action_investing_buy_sell_history" model="ir.actions.act_window">
+    <record id="investing_buy_sell_history_action" model="ir.actions.act_window">
         <field name="name">Buy/Sell History</field>
         <field name="res_model">investing.buy.sell.history</field>
         <field name="view_mode">list,form</field>
