@@ -13,7 +13,9 @@
                     <field name="fee" optional="show"/>
                     <field name="savings_plan" optional="show"/>
                     <field name="document_id" optional="show"/>
-                    <field name="remaining_shares" options="{'digits': [16, 8], 'minDigits': 2, 'min_display_digits': 2}"/>
+                    <!-- digits attribute: group totals ignore options.digits (Odoo 19) -->
+                    <field name="remaining_shares" digits="[16, 8]"
+                           options="{'digits': [16, 8], 'minDigits': 2, 'min_display_digits': 2}"/>
                     <field name="realized_profit"/>
                 </list>
             </field>

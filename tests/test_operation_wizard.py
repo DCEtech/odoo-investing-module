@@ -1,5 +1,7 @@
 # Copyright 2026 Daniel Cejudo Echeverry
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+from lxml import etree
+
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests import Form, tagged
 
@@ -87,3 +89,14 @@ class TestOperationWizard(InvestingCase):
         self.asset.current_price = 120.0  # same transaction: must not keep 300
         self.assertAlmostEqual(position.current_value, 240.0)
         self.assertAlmostEqual(position.profit_loss, 40.0)
+
+    def test_history_group_totals(self):
+        History = self.env["investing.buy.sell.history"]
+        fields = History.fields_get(["shares", "remaining_shares"], ["aggregator"])
+        # Summing buys and sells together is meaningless.
+        self.assertFalse(fields["shares"].get("aggregator"))
+        self.assertEqual(fields["remaining_shares"].get("aggregator"), "sum")
+        arch = etree.fromstring(self.env.ref("investing.buy_sell_history_tree").arch)
+        # Group totals only read the digits attribute, not options.digits.
+        node = arch.xpath("//field[@name='remaining_shares']")[0]
+        self.assertEqual(node.get("digits"), "[16, 8]")

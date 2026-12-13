@@ -10,7 +10,8 @@ class BuySellHistory(models.Model):
     company_id = fields.Many2one('investing.company', required=True)
     date = fields.Datetime(string='Date time', required=True)
     order_type = fields.Selection([('buy', 'Buy'), ('sell', 'Sell')], required=True)
-    shares = fields.Float()
+    # Buys and sells added together mean nothing: the position is remaining_shares.
+    shares = fields.Float(aggregator=None)
     price = fields.Float(string='Price per Share', aggregator=None)
     fee = fields.Float(
         help="Broker fee of the operation. It is part of the acquisition cost (buy) "
