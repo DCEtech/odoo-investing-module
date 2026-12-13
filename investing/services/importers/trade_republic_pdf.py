@@ -86,14 +86,31 @@ TAX_RE = re.compile(
 )
 
 
-def pdf_to_text(content: bytes) -> str:
-    """Extract the text layer. Works with pypdf (Odoo on Python 3.13+) and PyPDF2."""
+def pdf_reader_class():
+    """``PdfReader`` with the modern API (pypdf, or PyPDF2 >= 2), or None.
+
+    Odoo 19.0 ships pypdf on Python 3.13+, PyPDF2 2.x on 3.11 and 3.12, and
+    PyPDF2 1.26 on 3.10, whose API is too old: there PDF import needs pypdf.
+    """
     try:
         from pypdf import PdfReader
-    except ImportError:  # Odoo 19 on Python <= 3.12 ships PyPDF2
-        from PyPDF2 import PdfReader
+    except ImportError:
+        try:
+            from PyPDF2 import PdfReader
+        except ImportError:
+            return None
+    return PdfReader
+
+
+def pdf_to_text(content: bytes) -> str:
+    """Extract the text layer of a PDF document."""
+    reader_class = pdf_reader_class()
+    if reader_class is None:
+        raise ImportFormatError(
+            "PDF import needs the Python library pypdf (pip install pypdf)."
+        )
     try:
-        reader = PdfReader(io.BytesIO(content))
+        reader = reader_class(io.BytesIO(content))
         if reader.is_encrypted:
             raise ImportFormatError("The PDF is password protected.")
         return "\n".join(page.extract_text() or "" for page in reader.pages)

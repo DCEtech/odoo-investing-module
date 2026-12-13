@@ -4,6 +4,7 @@ from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 
 from . import pdf_samples
+from .common import requires_pdf_reader
 
 FIXTURE = Path(__file__).parent / "fixtures" / "trade_republic_synthetic.csv"
 
@@ -97,6 +98,7 @@ class TestImportBatch(TransactionCase):
         with self.assertRaises(UserError):
             self._preview(filename="export.pdf")
 
+    @requires_pdf_reader
     def test_pdf_repeating_csv_operation_in_same_upload_is_duplicate(self):
         batch = self._preview(
             files=[
@@ -110,6 +112,7 @@ class TestImportBatch(TransactionCase):
         self.assertEqual(pdf_line.status, "duplicate")  # CSV is read first and wins
         self.assertEqual(batch.count_new, 5)
 
+    @requires_pdf_reader
     def test_pdf_after_csv_import_is_duplicate(self):
         self._preview().action_import()
         batch = self._preview(
@@ -119,6 +122,7 @@ class TestImportBatch(TransactionCase):
         )
         self.assertEqual(batch.line_ids.status, "duplicate")
 
+    @requires_pdf_reader
     def test_pdf_import_links_supporting_document(self):
         self._preview().action_import()  # gives the MSCI World position to sell
         batch = self._preview(
@@ -156,6 +160,7 @@ class TestImportBatch(TransactionCase):
         with self.assertRaises(UserError):
             self._preview(files=[("virus.pdf", b"MZ not a pdf")])
 
+    @requires_pdf_reader
     def test_crypto_asset_created_and_matched_between_csv_and_pdf(self):
         batch = self._preview(
             files=[
@@ -180,6 +185,7 @@ class TestImportBatch(TransactionCase):
         )
         self.assertEqual(again.line_ids.status, "duplicate")
 
+    @requires_pdf_reader
     def test_same_pdf_previewed_twice_and_imported_twice(self):
         # Both previews were made before any import: both lines look new.
         btc_pdf = pdf_samples.to_pdf(pdf_samples.CRYPTO_BUY_BTC)

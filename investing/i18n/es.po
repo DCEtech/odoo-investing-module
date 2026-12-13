@@ -1603,6 +1603,12 @@ msgstr "No se ha podido leer el PDF: %s"
 #. module: investing
 #. odoo-python
 #: code:addons/investing/models/import_batch.py:0
+msgid "PDF import needs the Python library pypdf (pip install pypdf)."
+msgstr "La importación de PDF necesita la librería de Python pypdf (pip install pypdf)."
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/models/import_batch.py:0
 msgid "The PDF is password protected."
 msgstr "El PDF está protegido con contraseña."
 

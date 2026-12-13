@@ -195,6 +195,11 @@ class InvestingImportBatch(models.Model):
             ),
             "The file has no rows.": self.env._("The file has no rows."),
             "Row without datetime/date.": self.env._("Row without date."),
+            "PDF import needs the Python library pypdf (pip install pypdf).": (
+                self.env._(
+                    "PDF import needs the Python library pypdf (pip install pypdf)."
+                )
+            ),
             "The PDF is password protected.": self.env._(
                 "The PDF is password protected."
             ),

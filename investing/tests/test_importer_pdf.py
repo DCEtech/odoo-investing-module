@@ -3,6 +3,7 @@ from odoo.tests import BaseCase, tagged
 from ..services.importers import ImportFormatError, get_parser
 from ..services.importers.trade_republic_pdf import TradeRepublicPdfParser
 from . import pdf_samples
+from .common import requires_pdf_reader
 
 
 @tagged("post_install", "-at_install")
@@ -56,6 +57,7 @@ class TestTradeRepublicPdfParser(BaseCase):
         self.assertAlmostEqual(op.fee, 1.0)
         self.assertEqual(op.external_id, "pdf:c0c0-0005")
 
+    @requires_pdf_reader
     def test_real_pdf_bytes(self):
         content = pdf_samples.to_pdf(pdf_samples.BUY_APPLE)
         op = get_parser("trade_republic", "compra.pdf").parse(content).operations[0]

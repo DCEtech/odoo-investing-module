@@ -1602,6 +1602,12 @@ msgstr ""
 #. module: investing
 #. odoo-python
 #: code:addons/investing/models/import_batch.py:0
+msgid "PDF import needs the Python library pypdf (pip install pypdf)."
+msgstr ""
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/models/import_batch.py:0
 msgid "The PDF is password protected."
 msgstr ""
 

@@ -1,4 +1,28 @@
-from odoo.tests import TransactionCase
+from unittest import skipIf
+
+from odoo.tests import HttpCase, TransactionCase
+
+from ..services.importers.trade_republic_pdf import pdf_reader_class
+
+# Odoo 19.0 on Python 3.10 ships PyPDF2 1.26: reading PDFs then needs pypdf.
+requires_pdf_reader = skipIf(
+    pdf_reader_class() is None, "PDF reading needs pypdf (or PyPDF2 >= 2)"
+)
+
+
+class InvestingUiCase(HttpCase):
+    """Browser tests: they need web_tour, auto-installed in any real database.
+
+    The OCA CI installs addons with --skip-auto-install: without web_tour the
+    test assets of the base modules cannot load in the browser.
+    """
+
+    def setUp(self):
+        super().setUp()
+        if not self.env["ir.module.module"].search_count(
+            [("name", "=", "web_tour"), ("state", "=", "installed")]
+        ):
+            self.skipTest("web_tour is not installed")
 
 
 class InvestingCase(TransactionCase):

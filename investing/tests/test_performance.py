@@ -1,8 +1,9 @@
 from datetime import date, datetime
 
-from odoo.tests import BaseCase, HttpCase, TransactionCase, tagged
+from odoo.tests import BaseCase, TransactionCase, tagged
 
 from ..services.performance import Movement, build_series
+from .common import InvestingUiCase
 
 
 @tagged("post_install", "-at_install")
@@ -83,7 +84,7 @@ class TestPerformanceModel(TransactionCase):
 
 
 @tagged("post_install", "-at_install")
-class TestPerformanceChartUi(HttpCase):
+class TestPerformanceChartUi(InvestingUiCase):
     def test_chart_renders(self):
         asset = self.env["investing.company"].create(
             {"name": "ETF", "ticker": "EUNL.DE"}

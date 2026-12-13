@@ -4,10 +4,11 @@ from datetime import date, datetime
 from unittest.mock import patch
 
 from odoo import fields
-from odoo.tests import BaseCase, HttpCase, TransactionCase, tagged
+from odoo.tests import BaseCase, TransactionCase, tagged
 
 from ..services.performance import Movement, build_series
 from ..services.yfinance_service import YFinanceService
+from .common import InvestingUiCase
 
 
 class TestSeriesEndState(BaseCase):
@@ -158,7 +159,7 @@ const wait = async (check, what) => {
 
 
 @tagged("post_install", "-at_install")
-class TestLivePriceUi(HttpCase):
+class TestLivePriceUi(InvestingUiCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()

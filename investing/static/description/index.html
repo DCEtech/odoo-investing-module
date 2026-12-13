@@ -429,6 +429,9 @@ received this way are never stored.</li>
 (<tt class="docutils literal">pip install yfinance</tt>), then install the module. The Odoo server
 needs outbound HTTPS access to Yahoo Finance; the users’ browsers need
 access to <tt class="docutils literal">ws.kraken.com</tt> for real-time crypto prices.</p>
+<p>Importing PDF documents uses the PDF library shipped with Odoo (PyPDF2
+2.x or pypdf). On Python 3.10, where Odoo ships the old PyPDF2 1.26,
+also install pypdf (<tt class="docutils literal">pip install pypdf</tt>); CSV import works without it.</p>
 </div>
 <div class="section" id="configuration">
 <h1><a class="toc-backref" href="#toc-entry-2">Configuration</a></h1>
