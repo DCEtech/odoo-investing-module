@@ -3,6 +3,7 @@
 from datetime import datetime
 
 import pytz
+
 from odoo import api, fields, models
 
 from ..services.tax_engine import (
@@ -82,7 +83,8 @@ class InvestingTaxYear(models.Model):
         digits=AMOUNT_DIGITS,
         readonly=True,
         copy=False,
-        help="Losses deferred in earlier sales that become computable this year because "
+        help="Losses deferred in earlier sales that become computable this year "
+        "because "
         "the repurchased units were sold (DGT V0913-08).",
     )
     crypto_rule = fields.Selection(
@@ -169,7 +171,9 @@ class InvestingTaxYear(models.Model):
     def _prepare_line_vals(self, sells) -> list[dict]:
         """Build one line per sale, applying the repurchase rules."""
         adjustments = (
-            self._get_repurchase_adjustments(sells) if self.regime == "resident_common" else {}
+            self._get_repurchase_adjustments(sells)
+            if self.regime == "resident_common"
+            else {}
         )
         empty = SaleAdjustment(0.0)
         return [
@@ -196,7 +200,9 @@ class InvestingTaxYear(models.Model):
             window = asset._get_repurchase_window(self.crypto_rule)
             if window is None:
                 continue
-            history = History.search([("company_id", "=", asset.id)], order="date asc, id asc")
+            history = History.search(
+                [("company_id", "=", asset.id)], order="date asc, id asc"
+            )
             operations = [
                 Operation(
                     key=line.id,

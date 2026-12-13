@@ -19,7 +19,9 @@ class ImportStatementWizard(models.TransientModel):
         selection="_selection_broker", required=True, default="trade_republic"
     )
     attachment_ids = fields.Many2many(
-        "ir.attachment", string="Files", required=True,
+        "ir.attachment",
+        string="Files",
+        required=True,
         help="One CSV transaction export and/or one PDF per operation. "
         "Several files can be uploaded at once.",
     )
@@ -39,30 +41,41 @@ class ImportStatementWizard(models.TransientModel):
         for attachment in self.attachment_ids:
             extension = PurePath(attachment.name or "").suffix.lower()
             if extension not in allowed:
-                raise UserError(self.env._(
-                    "%(file)s: only %(types)s files are accepted.",
-                    file=attachment.name, types=", ".join(allowed),
-                ))
+                raise UserError(
+                    self.env._(
+                        "%(file)s: only %(types)s files are accepted.",
+                        file=attachment.name,
+                        types=", ".join(allowed),
+                    )
+                )
             content = attachment.raw or b""
             if len(content) > MAX_FILE_SIZE:
-                raise UserError(self.env._("%(file)s is larger than 5 MB.", file=attachment.name))
+                raise UserError(
+                    self.env._("%(file)s is larger than 5 MB.", file=attachment.name)
+                )
             magic = MAGIC.get(extension)
             if magic and not content.startswith(magic):
-                raise UserError(self.env._("%(file)s is not a valid PDF.", file=attachment.name))
+                raise UserError(
+                    self.env._("%(file)s is not a valid PDF.", file=attachment.name)
+                )
             if extension == ".csv" and b"\x00" in content[:4096]:
-                raise UserError(self.env._("%(file)s is not a text CSV.", file=attachment.name))
+                raise UserError(
+                    self.env._("%(file)s is not a text CSV.", file=attachment.name)
+                )
 
     def action_preview(self) -> dict:
         self.ensure_one()
         self._check_files()
         names = self.attachment_ids.mapped("name")
-        batch = self.env["investing.import.batch"].create({
-            "name": f"{BROKERS[self.broker]} - "
-            + (names[0] if len(names) == 1 else self.env._("%s files", len(names))),
-            "broker": self.broker,
-            "create_missing_assets": self.create_missing_assets,
-            "attachment_ids": [fields.Command.set(self.attachment_ids.ids)],
-        })
+        batch = self.env["investing.import.batch"].create(
+            {
+                "name": f"{BROKERS[self.broker]} - "
+                + (names[0] if len(names) == 1 else self.env._("%s files", len(names))),
+                "broker": self.broker,
+                "create_missing_assets": self.create_missing_assets,
+                "attachment_ids": [fields.Command.set(self.attachment_ids.ids)],
+            }
+        )
         # Keep the originals attached to the batch: traceability of every figure.
         self.attachment_ids.write({"res_model": batch._name, "res_id": batch.id})
         batch._parse()

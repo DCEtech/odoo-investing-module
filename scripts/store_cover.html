@@ -1,23 +1,98 @@
 <!-- Store cover (1120x560) of investing. Render: google-chrome --headless=new --hide-scrollbars --force-device-scale-factor=1 --window-size=1120,560 --virtual-time-budget=5000 --screenshot=main_screenshot.png store_cover.html (with ../investing/static/description/icon.png copied as logo.png next to it). -->
-<!DOCTYPE html><html><head><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600&display=block" rel="stylesheet">
-<style>
-html,body{margin:0;width:1120px;height:560px;overflow:hidden;background:#001a25;font-family:Montserrat,sans-serif}
-.art{position:absolute;right:-260px;top:-180px;width:640px;height:640px;border-radius:50%;overflow:hidden;transform:rotate(-28deg)}
-.art div{position:absolute;left:-50px;width:760px;height:95px}
-.logo{position:absolute;left:80px;top:96px;width:120px;height:120px;background:url(logo.png) center/170% no-repeat;border-radius:50%}
-h1{position:absolute;left:80px;top:232px;margin:0;color:#fff;font-weight:600;font-size:64px;line-height:1.15;letter-spacing:-.5px}
-p.tag{position:absolute;left:80px;top:328px;width:640px;margin:0;color:#c3ccd2;font-weight:500;font-size:25px;line-height:1.45}
-p.tag b{color:#f19f5a;font-weight:600}
-p.foot{position:absolute;left:80px;top:494px;margin:0;color:#c3ccd2;font-weight:500;font-size:18px}
-</style></head><body>
-<div class="art">
- <div style="top:0;background:#d63a45"></div><div style="top:150px;background:#f19f5a"></div>
- <div style="top:300px;background:#d63a45"></div><div style="top:450px;background:#f19f5a"></div>
- <div style="top:600px;background:#d63a45"></div>
-</div>
-<div class="logo"></div>
-<h1>Investing</h1>
-<p class="tag">Your portfolio in Odoo: FIFO sales, broker import and <b>an estimate of the Spanish tax.</b></p>
-<p class="foot">by RemontiaLabs &nbsp;·&nbsp; Odoo 19.0 &nbsp;·&nbsp; LGPL-3</p>
-</body></html>
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600&display=block"
+      rel="stylesheet"
+    />
+    <style>
+      html,
+      body {
+        margin: 0;
+        width: 1120px;
+        height: 560px;
+        overflow: hidden;
+        background: #001a25;
+        font-family: Montserrat, sans-serif;
+      }
+      .art {
+        position: absolute;
+        right: -260px;
+        top: -180px;
+        width: 640px;
+        height: 640px;
+        border-radius: 50%;
+        overflow: hidden;
+        transform: rotate(-28deg);
+      }
+      .art div {
+        position: absolute;
+        left: -50px;
+        width: 760px;
+        height: 95px;
+      }
+      .logo {
+        position: absolute;
+        left: 80px;
+        top: 96px;
+        width: 120px;
+        height: 120px;
+        background: url(logo.png) center/170% no-repeat;
+        border-radius: 50%;
+      }
+      h1 {
+        position: absolute;
+        left: 80px;
+        top: 232px;
+        margin: 0;
+        color: #fff;
+        font-weight: 600;
+        font-size: 64px;
+        line-height: 1.15;
+        letter-spacing: -0.5px;
+      }
+      p.tag {
+        position: absolute;
+        left: 80px;
+        top: 328px;
+        width: 640px;
+        margin: 0;
+        color: #c3ccd2;
+        font-weight: 500;
+        font-size: 25px;
+        line-height: 1.45;
+      }
+      p.tag b {
+        color: #f19f5a;
+        font-weight: 600;
+      }
+      p.foot {
+        position: absolute;
+        left: 80px;
+        top: 494px;
+        margin: 0;
+        color: #c3ccd2;
+        font-weight: 500;
+        font-size: 18px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="art">
+      <div style="top: 0; background: #d63a45"></div>
+      <div style="top: 150px; background: #f19f5a"></div>
+      <div style="top: 300px; background: #d63a45"></div>
+      <div style="top: 450px; background: #f19f5a"></div>
+      <div style="top: 600px; background: #d63a45"></div>
+    </div>
+    <div class="logo"></div>
+    <h1>Investing</h1>
+    <p class="tag">
+      Your portfolio in Odoo: FIFO sales, broker import and
+      <b>an estimate of the Spanish tax.</b>
+    </p>
+    <p class="foot">by RemontiaLabs &nbsp;·&nbsp; Odoo 19.0 &nbsp;·&nbsp; LGPL-3</p>
+  </body>
+</html>

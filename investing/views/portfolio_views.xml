@@ -1,55 +1,84 @@
 <odoo>
-    <data>
-        <record id="view_portfolio_tree" model="ir.ui.view">
-            <field name="name">view_portfolio_tree</field>
-            <field name="model">investing.portfolio</field>
-            <field name="arch" type="xml">
-                <list create="false" edit="false"
-                      decoration-success="profit_loss > 0" decoration-danger="profit_loss &lt; 0">
-                    <header>
-                        <button name="%(investing.action_operation_wizard)d" type="action"
-                                string="New Operation" class="btn-primary" display="always"/>
-                    </header>
-                    <field name="company_id"/>
-                    <field name="shares" options="{'digits': [16, 8], 'minDigits': 2, 'min_display_digits': 2}"/>
-                    <field name="purchase_price"/>
-                    <field name="live_symbol" column_invisible="1"/>
-                    <field name="market_price" column_invisible="1"/>
-                    <field name="current_value" widget="investing_live_metric" options="{'metric': 'value'}"/>
-                    <field name="profit_loss" widget="investing_live_metric" options="{'metric': 'profit'}"/>
-                    <field name="roi" widget="investing_live_metric" options="{'metric': 'roi'}"/>
-                </list>
-            </field>
-        </record>
-        <record id="view_portfolio_form" model="ir.ui.view">
-            <field name="name">view_portfolio_form</field>
-            <field name="model">investing.portfolio</field>
-            <field name="arch" type="xml">
-                <form create="false" edit="false" delete="false">
-                    <header>
-                        <button name="action_new_operation" type="object" string="New Operation"
-                                class="btn-primary"/>
-                    </header>
-                    <sheet>
-                        <group string="Position">
-                            <field name="company_id"/>
-                            <field name="shares" options="{'digits': [16, 8], 'minDigits': 2, 'min_display_digits': 2}"/>
-                            <field name="purchase_price"/>
-                            <field name='date'/>
-                        </group>
-                        <group string="Performance">
-                            <field name="current_value"/>
-                            <field name="profit_loss"/>
-                            <field name="roi"/>
-                        </group>
-                    </sheet>
-                </form>
-            </field>
-        </record>
-        <record id="action_investing_portfolio" model="ir.actions.act_window">
-            <field name="name">Portfolio</field>
-            <field name="res_model">investing.portfolio</field>
-            <field name="view_mode">list,form</field>
-        </record>
-    </data>
+    <record id="view_portfolio_tree" model="ir.ui.view">
+        <field name="name">view_portfolio_tree</field>
+        <field name="model">investing.portfolio</field>
+        <field name="arch" type="xml">
+            <list
+                create="false"
+                edit="false"
+                decoration-success="profit_loss > 0"
+                decoration-danger="profit_loss &lt; 0"
+            >
+                <header>
+                    <button
+                        name="%(investing.action_operation_wizard)d"
+                        type="action"
+                        string="New Operation"
+                        class="btn-primary"
+                        display="always"
+                    />
+                </header>
+                <field name="company_id" />
+                <field
+                    name="shares"
+                    options="{'digits': [16, 8], 'minDigits': 2, 'min_display_digits': 2}"
+                />
+                <field name="purchase_price" />
+                <field name="live_symbol" column_invisible="1" />
+                <field name="market_price" column_invisible="1" />
+                <field
+                    name="current_value"
+                    widget="investing_live_metric"
+                    options="{'metric': 'value'}"
+                />
+                <field
+                    name="profit_loss"
+                    widget="investing_live_metric"
+                    options="{'metric': 'profit'}"
+                />
+                <field
+                    name="roi"
+                    widget="investing_live_metric"
+                    options="{'metric': 'roi'}"
+                />
+            </list>
+        </field>
+    </record>
+    <record id="view_portfolio_form" model="ir.ui.view">
+        <field name="name">view_portfolio_form</field>
+        <field name="model">investing.portfolio</field>
+        <field name="arch" type="xml">
+            <form create="false" edit="false" delete="false">
+                <header>
+                    <button
+                        name="action_new_operation"
+                        type="object"
+                        string="New Operation"
+                        class="btn-primary"
+                    />
+                </header>
+                <sheet>
+                    <group string="Position">
+                        <field name="company_id" />
+                        <field
+                            name="shares"
+                            options="{'digits': [16, 8], 'minDigits': 2, 'min_display_digits': 2}"
+                        />
+                        <field name="purchase_price" />
+                        <field name='date' />
+                    </group>
+                    <group string="Performance">
+                        <field name="current_value" />
+                        <field name="profit_loss" />
+                        <field name="roi" />
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_investing_portfolio" model="ir.actions.act_window">
+        <field name="name">Portfolio</field>
+        <field name="res_model">investing.portfolio</field>
+        <field name="view_mode">list,form</field>
+    </record>
 </odoo>

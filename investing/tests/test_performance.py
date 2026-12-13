@@ -11,10 +11,17 @@ class TestPerformanceSeries(BaseCase):
         moves = [
             Movement(date(2026, 1, 1), "buy", 1, shares=10, price=100, cash=1000),
             Movement(date(2026, 1, 3), "sell", 1, shares=5, price=120, cash=600),
-            Movement(date(2026, 1, 5), "buy", 2, shares=6, price=100, cash=600),  # paid with sale cash
-            Movement(date(2026, 1, 6), "buy", 2, shares=1, price=100, cash=100),  # new money
+            Movement(
+                date(2026, 1, 5), "buy", 2, shares=6, price=100, cash=600
+            ),  # paid with sale cash
+            Movement(
+                date(2026, 1, 6), "buy", 2, shares=1, price=100, cash=100
+            ),  # new money
         ]
-        prices = {1: [(date(2026, 1, 2), 110), (date(2026, 1, 4), 130)], 2: [(date(2026, 1, 6), 105)]}
+        prices = {
+            1: [(date(2026, 1, 2), 110), (date(2026, 1, 4), 130)],
+            2: [(date(2026, 1, 6), 105)],
+        }
         series = build_series(moves, prices, date(2026, 1, 7))
         self.assertEqual(series.contributed, [1000, 1000, 1000, 1000, 1000, 1100, 1100])
         # Day 3: 5 shares x last close 110 + 600 cash -> the sale does not drop the line.
@@ -39,7 +46,9 @@ class TestPerformanceSeries(BaseCase):
             Movement(date(2026, 1, 2), "buy", 2, shares=1, price=100, cash=100),
             Movement(date(2026, 1, 2), "sell", 1, shares=1, price=100, cash=100),
         ]
-        self.assertEqual(build_series(moves, {}, date(2026, 1, 2)).contributed, [100, 100])
+        self.assertEqual(
+            build_series(moves, {}, date(2026, 1, 2)).contributed, [100, 100]
+        )
 
     def test_no_movements(self):
         self.assertEqual(build_series([], {}, date(2026, 1, 1)).days, [])
@@ -49,17 +58,23 @@ class TestPerformanceSeries(BaseCase):
 class TestPerformanceModel(TransactionCase):
     def test_series_from_stored_operations(self):
         self.env.user.tz = "Europe/Madrid"
-        asset = self.env["investing.company"].create({"name": "ETF", "ticker": "EUNL.DE"})
+        asset = self.env["investing.company"].create(
+            {"name": "ETF", "ticker": "EUNL.DE"}
+        )
         self.env["investing.portfolio"]._register_buy(
             asset, datetime(2025, 1, 10, 10), 10, 100.0, fee=1.0
         )
         self.env["investing.price.history"].create(
             {"company_id": asset.id, "date": date(2025, 1, 11), "close_price": 110.0}
         )
-        self.env["investing.dividend"].create({
-            "company_id": asset.id, "date": datetime(2025, 1, 12, 10),
-            "gross_amount": 10.0, "withholding_tax": 1.5,
-        })
+        self.env["investing.dividend"].create(
+            {
+                "company_id": asset.id,
+                "date": datetime(2025, 1, 12, 10),
+                "gross_amount": 10.0,
+                "withholding_tax": 1.5,
+            }
+        )
         series = self.env["investing.performance"].get_series()
         self.assertEqual(series["days"][0], "2025-01-10")
         self.assertEqual(series["contributed"][0], 1001.0)  # price x shares + fee
@@ -70,9 +85,15 @@ class TestPerformanceModel(TransactionCase):
 @tagged("post_install", "-at_install")
 class TestPerformanceChartUi(HttpCase):
     def test_chart_renders(self):
-        asset = self.env["investing.company"].create({"name": "ETF", "ticker": "EUNL.DE"})
-        self.env["investing.portfolio"]._register_buy(asset, datetime(2025, 1, 10, 10), 10, 100.0)
-        self.env.ref("base.user_admin").group_ids += self.env.ref("investing.group_investing_manager")
+        asset = self.env["investing.company"].create(
+            {"name": "ETF", "ticker": "EUNL.DE"}
+        )
+        self.env["investing.portfolio"]._register_buy(
+            asset, datetime(2025, 1, 10, 10), 10, 100.0
+        )
+        self.env.ref("base.user_admin").group_ids += self.env.ref(
+            "investing.group_investing_manager"
+        )
         self.browser_js(
             "/odoo/action-investing.investing_performance_action",
             """

@@ -12,7 +12,9 @@ class InvestingDividend(models.Model):
     _description = "Investing Dividend"
     _order = "date desc, id desc"
 
-    company_id = fields.Many2one("investing.company", string="Asset", required=True, index=True)
+    company_id = fields.Many2one(
+        "investing.company", string="Asset", required=True, index=True
+    )
     date = fields.Datetime(required=True)
     gross_amount = fields.Float(digits=AMOUNT_DIGITS, required=True)
     withholding_tax = fields.Float(
@@ -20,17 +22,26 @@ class InvestingDividend(models.Model):
         help="Tax withheld at source. Foreign withholding may be deductible "
         "for international double taxation (art. 80 LIRPF).",
     )
-    net_amount = fields.Float(compute="_compute_net_amount", store=True, digits=AMOUNT_DIGITS)
+    net_amount = fields.Float(
+        compute="_compute_net_amount", store=True, digits=AMOUNT_DIGITS
+    )
     currency = fields.Char(default="EUR")
     source = fields.Char(readonly=True)
     external_id = fields.Char(readonly=True, index=True)
-    import_batch_id = fields.Many2one("investing.import.batch", readonly=True, ondelete="set null")
+    import_batch_id = fields.Many2one(
+        "investing.import.batch", readonly=True, ondelete="set null"
+    )
     match_key = fields.Char(
-        readonly=True, index=True,
-        help="ISIN|type: finds the same operation coming from another source (CSV vs PDF).",
+        readonly=True,
+        index=True,
+        help="ISIN|type: finds the same operation coming from another source (CSV vs "
+        "PDF).",
     )
     document_id = fields.Many2one(
-        "ir.attachment", string="Supporting Document", readonly=True, ondelete="set null",
+        "ir.attachment",
+        string="Supporting Document",
+        readonly=True,
+        ondelete="set null",
         help="Broker document (PDF) that proves this operation.",
     )
 

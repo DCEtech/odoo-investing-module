@@ -17,7 +17,12 @@
                     <field name="create_missing_assets" />
                 </group>
                 <footer>
-                    <button name="action_preview" type="object" string="Preview" class="btn-primary" />
+                    <button
+                        name="action_preview"
+                        type="object"
+                        string="Preview"
+                        class="btn-primary"
+                    />
                     <button string="Cancel" special="cancel" />
                 </footer>
             </form>
@@ -70,18 +75,27 @@
                     <field name="state" widget="statusbar" />
                 </header>
                 <sheet>
-                    <div class="alert alert-warning" role="alert" invisible="not has_fifo_warning">
+                    <div
+                        class="alert alert-warning"
+                        role="alert"
+                        invisible="not has_fifo_warning"
+                    >
                         Some operations are older than sales already registered. The module does
                         not recompute past FIFO sales yet: import statements in chronological order.
                     </div>
                     <div class="oe_title">
-                        <h1><field name="name" /></h1>
+                        <h1>
+                            <field name="name" />
+                        </h1>
                     </div>
                     <group>
                         <group>
                             <field name="broker" />
                             <field name="attachment_ids" widget="many2many_binary" />
-                            <field name="create_missing_assets" readonly="state == 'done'" />
+                            <field
+                                name="create_missing_assets"
+                                readonly="state == 'done'"
+                            />
                         </group>
                         <group>
                             <field name="count_new" />
@@ -107,7 +121,10 @@
                             <field name="isin" />
                             <field name="crypto_symbol" optional="show" />
                             <field name="name" />
-                            <field name="shares" options="{'digits': [16, 8], 'minDigits': 2, 'min_display_digits': 2}"/>
+                            <field
+                                name="shares"
+                                options="{'digits': [16, 8], 'minDigits': 2, 'min_display_digits': 2}"
+                            />
                             <field name="price" />
                             <field name="amount" sum="Total" />
                             <field name="fee" sum="Total" />
@@ -161,8 +178,16 @@
                 <field name="company_id" />
                 <filter string="Date" name="date" date="date" />
                 <group>
-                    <filter string="Asset" name="group_asset" context="{'group_by': 'company_id'}" />
-                    <filter string="Year" name="group_year" context="{'group_by': 'date:year'}" />
+                    <filter
+                        string="Asset"
+                        name="group_asset"
+                        context="{'group_by': 'company_id'}"
+                    />
+                    <filter
+                        string="Year"
+                        name="group_year"
+                        context="{'group_by': 'date:year'}"
+                    />
                 </group>
             </search>
         </field>

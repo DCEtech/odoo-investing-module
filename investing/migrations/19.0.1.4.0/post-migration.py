@@ -13,12 +13,16 @@ _logger = logging.getLogger(__name__)
 
 
 def migrate(cr, version):
-    cr.execute(SQL(
-        """
+    cr.execute(
+        SQL(
+            """
         UPDATE investing_company
            SET ticker_state = 'pending'
          WHERE isin IS NOT NULL
            AND ticker = isin
         """
-    ))
-    _logger.info("investing: %s imported assets marked for ticker resolution", cr.rowcount)
+        )
+    )
+    _logger.info(
+        "investing: %s imported assets marked for ticker resolution", cr.rowcount
+    )

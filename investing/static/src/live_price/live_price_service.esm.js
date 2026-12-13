@@ -13,8 +13,8 @@
  * - Display only: nothing is written to the database. Taxes (FIFO) always use
  *   your own execution prices, so a bad feed can never change them.
  */
-import { reactive } from "@odoo/owl";
-import { registry } from "@web/core/registry";
+import {reactive} from "@odoo/owl";
+import {registry} from "@web/core/registry";
 
 export const KRAKEN_WS_URL = "wss://ws.kraken.com/v2";
 export const LIVE_SYMBOL_RE = /^[A-Z0-9]{2,10}\/EUR$/;
@@ -23,12 +23,12 @@ export const FIRST_TOLERANCE = 0.25;
 /** Next prices: max. relative gap with the previous live price. */
 export const NEXT_TOLERANCE = 0.1;
 const MAX_MESSAGE_LENGTH = 20000;
-const FLUSH_MS = 1000; // repaint at most once per second, however busy the market
+const FLUSH_MS = 1000; // Repaint at most once per second, however busy the market
 const MIN_RETRY_MS = 2000;
 const MAX_RETRY_MS = 60000;
 
 /** Test seam only: lets the tests replace the socket with a fake one. */
-export const liveConfig = { WebSocket: window.WebSocket };
+export const liveConfig = {WebSocket: window.WebSocket};
 
 /**
  * Extract the valid ticker prices of a raw Kraken message.
@@ -41,14 +41,14 @@ export function parseTickerMessage(raw, symbols) {
     if (typeof raw !== "string" || raw.length > MAX_MESSAGE_LENGTH) {
         return [];
     }
-    let message;
+    let message = null;
     try {
         message = JSON.parse(raw);
     } catch {
         return [];
     }
     if (!message || message.channel !== "ticker" || !Array.isArray(message.data)) {
-        return []; // heartbeats, subscription acks, status messages...
+        return []; // Heartbeats, subscription acks, status messages...
     }
     const prices = [];
     for (const item of message.data) {
@@ -60,7 +60,7 @@ export function parseTickerMessage(raw, symbols) {
             Number.isFinite(item.last) &&
             item.last > 0
         ) {
-            prices.push({ symbol: item.symbol, price: item.last });
+            prices.push({symbol: item.symbol, price: item.last});
         }
     }
     return prices;
@@ -69,16 +69,16 @@ export function parseTickerMessage(raw, symbols) {
 /** True when ``price`` is within ``tolerance`` (relative) of ``reference``. */
 export function isPlausible(price, reference, tolerance) {
     if (!reference || reference <= 0) {
-        return true; // nothing to compare with
+        return true; // Nothing to compare with
     }
     return Math.abs(price - reference) / reference <= tolerance;
 }
 
 export const liveTickerService = {
     start() {
-        /** status: off (nothing subscribed) | connecting | live | offline */
-        const state = reactive({ status: "off", prices: {} });
-        const subscriptions = new Map(); // symbol -> { count, reference }
+        /** Status: off (nothing subscribed) | connecting | live | offline */
+        const state = reactive({status: "off", prices: {}});
+        const subscriptions = new Map(); // Symbol -> { count, reference }
         const lastAccepted = {};
         const pending = {};
         const warned = new Set();
@@ -89,29 +89,43 @@ export const liveTickerService = {
 
         function send(method, symbols) {
             if (socket?.readyState === 1 && symbols.length) {
-                socket.send(JSON.stringify({ method, params: { channel: "ticker", symbol: symbols } }));
+                socket.send(
+                    JSON.stringify({
+                        method,
+                        params: {channel: "ticker", symbol: symbols},
+                    })
+                );
             }
         }
 
         function flush() {
             flushTimer = null;
             for (const [symbol, price] of Object.entries(pending)) {
-                state.prices[symbol] = { price, at: Date.now() };
+                state.prices[symbol] = {price, at: Date.now()};
                 delete pending[symbol];
             }
             state.status = "live";
         }
 
         function onMessage(raw) {
-            for (const { symbol, price } of parseTickerMessage(raw, new Set(subscriptions.keys()))) {
+            for (const {symbol, price} of parseTickerMessage(
+                raw,
+                new Set(subscriptions.keys())
+            )) {
                 const previous = lastAccepted[symbol];
                 const ok = previous
                     ? isPlausible(price, previous, NEXT_TOLERANCE)
-                    : isPlausible(price, subscriptions.get(symbol).reference, FIRST_TOLERANCE);
+                    : isPlausible(
+                          price,
+                          subscriptions.get(symbol).reference,
+                          FIRST_TOLERANCE
+                      );
                 if (!ok) {
                     if (!warned.has(symbol)) {
                         warned.add(symbol);
-                        console.warn(`Live price for ${symbol} discarded as implausible: ${price}`);
+                        console.warn(
+                            `Live price for ${symbol} discarded as implausible: ${price}`
+                        );
                     }
                     continue;
                 }
@@ -129,6 +143,8 @@ export const liveTickerService = {
             retries++;
             retryTimer = setTimeout(() => {
                 retryTimer = null;
+                // Mutual recursion with connect(), declared below (hoisted).
+                // eslint-disable-next-line no-use-before-define
                 connect();
             }, delay);
         }
@@ -138,7 +154,7 @@ export const liveTickerService = {
                 return;
             }
             state.status = "connecting";
-            let ws;
+            let ws = null;
             try {
                 ws = new liveConfig.WebSocket(KRAKEN_WS_URL);
             } catch {
@@ -152,10 +168,12 @@ export const liveTickerService = {
                 send("subscribe", [...subscriptions.keys()]);
             };
             ws.onmessage = (event) => onMessage(event.data);
-            ws.onerror = () => {}; // always followed by onclose
+            ws.onerror = () => {
+                // Always followed by onclose
+            };
             ws.onclose = () => {
                 if (socket !== ws) {
-                    return; // closed on purpose
+                    return; // Closed on purpose
                 }
                 socket = null;
                 state.status = subscriptions.size ? "offline" : "off";
@@ -176,19 +194,21 @@ export const liveTickerService = {
         /**
          * Start receiving ``symbol`` (e.g. "BTC/EUR").
          *
-         * @param {string} symbol
-         * @param {number} reference last stored price, to reject absurd first values
+         * @param {String} symbol
+         * @param {Number} reference last stored price, to reject absurd first values
          * @returns {() => void} call it to stop receiving
          */
         function subscribe(symbol, reference) {
             if (!LIVE_SYMBOL_RE.test(symbol)) {
-                return () => {};
+                return () => {
+                    // Nothing to stop: the symbol was rejected
+                };
             }
             const entry = subscriptions.get(symbol);
             if (entry) {
                 entry.count++;
             } else {
-                subscriptions.set(symbol, { count: 1, reference });
+                subscriptions.set(symbol, {count: 1, reference});
                 send("subscribe", [symbol]);
                 connect();
             }
@@ -213,7 +233,7 @@ export const liveTickerService = {
             };
         }
 
-        return { state, subscribe };
+        return {state, subscribe};
     },
 };
 

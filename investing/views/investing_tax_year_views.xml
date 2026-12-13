@@ -21,7 +21,12 @@
         <field name="arch" type="xml">
             <form>
                 <header>
-                    <button name="action_compute" type="object" string="Compute" class="btn-primary" />
+                    <button
+                        name="action_compute"
+                        type="object"
+                        string="Compute"
+                        class="btn-primary"
+                    />
                     <button
                         name="action_reset_draft"
                         type="object"
@@ -36,22 +41,36 @@
                         to EUR at each operation's exchange rate. Check it against your draft
                         return (Renta Web / Modelo 210) or a tax advisor.
                     </div>
-                    <div class="alert alert-warning" role="alert" invisible="not has_foreign_currency">
+                    <div
+                        class="alert alert-warning"
+                        role="alert"
+                        invisible="not has_foreign_currency"
+                    >
                         Some sold assets are quoted in a currency other than EUR: gains are shown
                         in their original currency and the estimate is not reliable.
                     </div>
-                    <div class="alert alert-warning" role="alert" invisible="not has_crypto">
+                    <div
+                        class="alert alert-warning"
+                        role="alert"
+                        invisible="not has_crypto"
+                    >
                         Crypto losses: the two-month rule does not apply to them because they are
                         not listed securities. Whether buying the same crypto again within the
                         following year defers the loss (art. 33.5.e LIRPF) is not settled: choose
                         the Crypto Criterion with your tax advisor.
                     </div>
                     <div class="oe_title">
-                        <h1><field name="name" /></h1>
+                        <h1>
+                            <field name="name" />
+                        </h1>
                     </div>
                     <group>
                         <group string="Parameters">
-                            <field name="fiscal_year" readonly="state == 'computed'" options="{'enable_formatting': false}" />
+                            <field
+                                name="fiscal_year"
+                                readonly="state == 'computed'"
+                                options="{'enable_formatting': false}"
+                            />
                             <field name="regime" readonly="state == 'computed'" />
                             <field
                                 name="other_savings_income"
@@ -80,9 +99,18 @@
                             <field name="deferred_losses" />
                             <field name="released_losses" />
                             <field name="net_gain" />
-                            <field name="carryforward_used" invisible="regime != 'resident_common'" />
-                            <field name="rcm_offset_used" invisible="regime != 'resident_common'" />
-                            <field name="loss_to_carryforward" invisible="regime != 'resident_common'" />
+                            <field
+                                name="carryforward_used"
+                                invisible="regime != 'resident_common'"
+                            />
+                            <field
+                                name="rcm_offset_used"
+                                invisible="regime != 'resident_common'"
+                            />
+                            <field
+                                name="loss_to_carryforward"
+                                invisible="regime != 'resident_common'"
+                            />
                             <field name="taxable_base" />
                             <field name="tax_total" />
                             <field name="tax_attributable" class="fw-bold" />
@@ -99,7 +127,10 @@
                                 <list decoration-danger="computable_gain &lt; 0">
                                     <field name="date" />
                                     <field name="company_id" />
-                                    <field name="shares" options="{'digits': [16, 8], 'minDigits': 2, 'min_display_digits': 2}"/>
+                                    <field
+                                        name="shares"
+                                        options="{'digits': [16, 8], 'minDigits': 2, 'min_display_digits': 2}"
+                                    />
                                     <field name="price" />
                                     <field name="gain" sum="Total" />
                                     <field name="deferred_loss" sum="Total" />
@@ -119,7 +150,9 @@
         <field name="res_model">investing.tax.year</field>
         <field name="view_mode">list,form</field>
         <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">Estimate the tax due for a fiscal year</p>
+            <p
+                class="o_view_nocontent_smiling_face"
+            >Estimate the tax due for a fiscal year</p>
             <p>Create a fiscal year and press Compute: the sales of that year are netted
                 and the configured tax scale is applied.</p>
         </field>
@@ -145,7 +178,10 @@
                 <sheet>
                     <group>
                         <field name="regime" />
-                        <field name="fiscal_year" options="{'enable_formatting': false}" />
+                        <field
+                            name="fiscal_year"
+                            options="{'enable_formatting': false}"
+                        />
                         <field name="legal_reference" />
                         <field name="active" invisible="1" />
                     </group>

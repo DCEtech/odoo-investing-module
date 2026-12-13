@@ -15,9 +15,11 @@ class TestSpanishTranslation(TransactionCase):
         self.assertEqual(menu.name, "Rendimiento")
         field = self.es["ir.model.fields"]._get("investing.buy.sell.history", "fee")
         self.assertEqual(field.field_description, "Comisión")
-        states = dict(self.es["investing.company"]._fields["ticker_state"]._description_selection(
-            self.es
-        ))
+        states = dict(
+            self.es["investing.company"]
+            ._fields["ticker_state"]
+            ._description_selection(self.es)
+        )
         self.assertEqual(states["review"], "Por revisar")
 
     def test_parser_messages_are_translated(self):

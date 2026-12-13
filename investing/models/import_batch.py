@@ -55,7 +55,9 @@ class InvestingImportBatch(models.Model):
     _order = "id desc"
 
     name = fields.Char(required=True, readonly=True)
-    broker = fields.Selection(selection="_selection_broker", required=True, readonly=True)
+    broker = fields.Selection(
+        selection="_selection_broker", required=True, readonly=True
+    )
     state = fields.Selection(
         selection=[("draft", "Draft"), ("preview", "Preview"), ("done", "Imported")],
         default="draft",
@@ -63,7 +65,9 @@ class InvestingImportBatch(models.Model):
         copy=False,
     )
     attachment_ids = fields.Many2many(
-        "ir.attachment", string="Original Files", readonly=True,
+        "ir.attachment",
+        string="Original Files",
+        readonly=True,
     )
     create_missing_assets = fields.Boolean(
         default=True,
@@ -114,10 +118,14 @@ class InvestingImportBatch(models.Model):
         )
         if not to_import:
             # Not an error: the refreshed preview shows every line as already imported.
-            self.summary = "\n".join([
-                self.summary or "",
-                self.env._("Nothing new to import: every operation is already registered."),
-            ])
+            self.summary = "\n".join(
+                [
+                    self.summary or "",
+                    self.env._(
+                        "Nothing new to import: every operation is already registered."
+                    ),
+                ]
+            )
             return True
         for line in to_import:
             try:
@@ -131,21 +139,29 @@ class InvestingImportBatch(models.Model):
                 # Safety net: imported at the same moment by another batch or user.
                 # The unique (source, external_id) constraint protects the data.
                 self.env.invalidate_all()
-                line.write({
-                    "status": "duplicate",
-                    "message": self.env._("Already imported (detected while importing)."),
-                })
+                line.write(
+                    {
+                        "status": "duplicate",
+                        "message": self.env._(
+                            "Already imported (detected while importing)."
+                        ),
+                    }
+                )
         self.state = "done"
         if self.line_ids.company_id.filtered(
             lambda asset: asset.ticker_state == "pending" or not asset.last_update
         ):
             # Resolve tickers and sync prices in the background, as soon as possible.
-            cron = self.env.ref("investing.ir_cron_resolve_tickers", raise_if_not_found=False)
+            cron = self.env.ref(
+                "investing.ir_cron_resolve_tickers", raise_if_not_found=False
+            )
             if cron:
                 cron._trigger()
         _logger.info(
             "Import batch %s: %s lines imported, %s errors",
-            self.id, self.count_imported, self.count_error,
+            self.id,
+            self.count_imported,
+            self.count_error,
         )
         return True
 
@@ -161,46 +177,86 @@ class InvestingImportBatch(models.Model):
         """
         if not message:
             return message
-        _ = self.env._
         exact = {
-            "Unknown asset identifier.": _("Unknown asset identifier."),
-            "Trade without shares.": _("Trade without shares."),
-            "Negative dividend (reversal): review manually.":
-                _("Negative dividend (reversal): review manually."),
-            "Booking type not supported yet (corporate action, interest...).":
-                _("Booking type not supported yet (corporate action, interest...)."),
-            "Saveback: bonus from the broker invested for you.":
-                _("Saveback: bonus from the broker invested for you."),
-            "The file is empty or has no header.": _("The file is empty or has no header."),
-            "The file has no rows.": _("The file has no rows."),
-            "Row without datetime/date.": _("Row without date."),
-            "The PDF is password protected.": _("The PDF is password protected."),
-            "This is not a Trade Republic document.": _("This is not a Trade Republic document."),
-            "Crypto document without a symbol such as (BTC).":
-                _("Crypto document without a symbol such as (BTC)."),
-            "No ISIN found in the document.": _("No ISIN found in the document."),
-            "Unknown document type (not a buy, sale or dividend).":
-                _("Unknown document type (not a buy, sale or dividend)."),
-            "The position row (quantity, price, amount) was not found.":
-                _("The position row (quantity, price, amount) was not found."),
-            "The operation date was not found.": _("The operation date was not found."),
+            "Unknown asset identifier.": self.env._("Unknown asset identifier."),
+            "Trade without shares.": self.env._("Trade without shares."),
+            "Negative dividend (reversal): review manually.": self.env._(
+                "Negative dividend (reversal): review manually."
+            ),
+            "Booking type not supported yet (corporate action, "
+            "interest...).": self.env._(
+                "Booking type not supported yet (corporate action, interest...)."
+            ),
+            "Saveback: bonus from the broker invested for you.": self.env._(
+                "Saveback: bonus from the broker invested for you."
+            ),
+            "The file is empty or has no header.": self.env._(
+                "The file is empty or has no header."
+            ),
+            "The file has no rows.": self.env._("The file has no rows."),
+            "Row without datetime/date.": self.env._("Row without date."),
+            "The PDF is password protected.": self.env._(
+                "The PDF is password protected."
+            ),
+            "This is not a Trade Republic document.": self.env._(
+                "This is not a Trade Republic document."
+            ),
+            "Crypto document without a symbol such as (BTC).": self.env._(
+                "Crypto document without a symbol such as (BTC)."
+            ),
+            "No ISIN found in the document.": self.env._(
+                "No ISIN found in the document."
+            ),
+            "Unknown document type (not a buy, sale or dividend).": self.env._(
+                "Unknown document type (not a buy, sale or dividend)."
+            ),
+            "The position row (quantity, price, amount) was not found.": self.env._(
+                "The position row (quantity, price, amount) was not found."
+            ),
+            "The operation date was not found.": self.env._(
+                "The operation date was not found."
+            ),
         }
         if message in exact:
             return exact[message]
         patterns = [
-            (r"^Converted from (?P<cur>[A-Z]{3}) at (?P<rate>\S+) [A-Z]{3}/EUR\.$",
-             lambda m: _("Converted from %(cur)s at %(rate)s %(cur)s/EUR.",
-                         cur=m["cur"], rate=m["rate"])),
-            (r"^Invalid number: (?P<v>.*)$", lambda m: _("Invalid number: %s", m["v"])),
-            (r"^Unrecognized date: (?P<v>.*)$", lambda m: _("Unrecognized date: %s", m["v"])),
-            (r"^The PDF could not be read: (?P<v>.*)$",
-             lambda m: _("The PDF could not be read: %s", m["v"])),
-            (r"^This is not a Trade Republic transaction export\. Missing columns: (?P<v>.*)$",
-             lambda m: _("This is not a Trade Republic transaction export. "
-                         "Missing columns: %s", m["v"])),
-            (r"^(?P<file>.+): format not supported for (?P<broker>.+)\.$",
-             lambda m: _("%(file)s: format not supported for %(broker)s.",
-                         file=m["file"], broker=m["broker"])),
+            (
+                r"^Converted from (?P<cur>[A-Z]{3}) at (?P<rate>\S+) [A-Z]{3}/EUR\.$",
+                lambda m: self.env._(
+                    "Converted from %(cur)s at %(rate)s %(cur)s/EUR.",
+                    cur=m["cur"],
+                    rate=m["rate"],
+                ),
+            ),
+            (
+                r"^Invalid number: (?P<v>.*)$",
+                lambda m: self.env._("Invalid number: %s", m["v"]),
+            ),
+            (
+                r"^Unrecognized date: (?P<v>.*)$",
+                lambda m: self.env._("Unrecognized date: %s", m["v"]),
+            ),
+            (
+                r"^The PDF could not be read: (?P<v>.*)$",
+                lambda m: self.env._("The PDF could not be read: %s", m["v"]),
+            ),
+            (
+                r"^This is not a Trade Republic transaction export\. Missing columns: "
+                r"(?P<v>.*)$",
+                lambda m: self.env._(
+                    "This is not a Trade Republic transaction export. "
+                    "Missing columns: %s",
+                    m["v"],
+                ),
+            ),
+            (
+                r"^(?P<file>.+): format not supported for (?P<broker>.+)\.$",
+                lambda m: self.env._(
+                    "%(file)s: format not supported for %(broker)s.",
+                    file=m["file"],
+                    broker=m["broker"],
+                ),
+            ),
         ]
         for pattern, translate in patterns:
             if match := re.match(pattern, message):
@@ -212,22 +268,33 @@ class InvestingImportBatch(models.Model):
         a PDF repeats an operation the CSV version is the one kept."""
         operations, errors, notes = [], [], []
         files = self.attachment_ids.sorted(
-            key=lambda a: (PurePath(a.name or "").suffix.lower() != ".csv", a.name or "")
+            key=lambda a: (
+                PurePath(a.name or "").suffix.lower() != ".csv",
+                a.name or "",
+            )
         )
         for attachment in files:
             try:
                 result = get_parser(self.broker, attachment.name).parse(attachment.raw)
             except ImportFormatError as error:
-                errors.append(f"{attachment.name}: {self._localize_message(str(error))}")
+                errors.append(
+                    f"{attachment.name}: {self._localize_message(str(error))}"
+                )
                 continue
             operations += [(op, attachment) for op in result.operations]
             if result.duplicated_in_file:
-                notes.append(self.env._(
-                    "%(file)s: %(count)s repeated rows skipped.",
-                    file=attachment.name, count=result.duplicated_in_file,
-                ))
+                notes.append(
+                    self.env._(
+                        "%(file)s: %(count)s repeated rows skipped.",
+                        file=attachment.name,
+                        count=result.duplicated_in_file,
+                    )
+                )
             for kind, count in sorted(result.ignored.items()):
-                notes.append(f"{attachment.name}: {kind} ×{count} " + self.env._("(cash, ignored)"))
+                notes.append(
+                    f"{attachment.name}: {kind} ×{count} "
+                    + self.env._("(cash, ignored)")
+                )
         return operations, errors, notes
 
     @staticmethod
@@ -252,18 +319,22 @@ class InvestingImportBatch(models.Model):
         History = self.env["investing.buy.sell.history"]
         Dividend = self.env["investing.dividend"]
         already = set(
-            History.search([("source", "=", self.broker), ("external_id", "in", ids)])
-            .mapped("external_id")
+            History.search(
+                [("source", "=", self.broker), ("external_id", "in", ids)]
+            ).mapped("external_id")
         ) | set(
-            Dividend.search([("source", "=", self.broker), ("external_id", "in", ids)])
-            .mapped("external_id")
+            Dividend.search(
+                [("source", "=", self.broker), ("external_id", "in", ids)]
+            ).mapped("external_id")
         )
         # Fingerprints of operations already in the database (any source).
         known: dict[str, list] = {}
         for record in History.search([("match_key", "in", keys)]):
             known.setdefault(record.match_key, []).append((record.date, record.shares))
         for record in Dividend.search([("match_key", "in", keys)]):
-            known.setdefault(record.match_key, []).append((record.date, record.gross_amount))
+            known.setdefault(record.match_key, []).append(
+                (record.date, record.gross_amount)
+            )
 
         isins = list({op.isin for op in ops if op.isin})
         symbols = list({op.crypto_symbol for op in ops if op.crypto_symbol})
@@ -298,15 +369,21 @@ class InvestingImportBatch(models.Model):
                 status = "duplicate"
             elif any(self._same_operation(op, d, q) for d, q in known.get(key, [])):
                 status = "duplicate"
-                message = self.env._("Same operation already registered from another source.")
+                message = self.env._(
+                    "Same operation already registered from another source."
+                )
             elif any(
                 self._same_operation(op, d, q)
-                for d, q, att in accepted.get(key, []) if att != attachment
+                for d, q, att in accepted.get(key, [])
+                if att != attachment
             ):
                 status = "duplicate"
                 message = self.env._("Same operation in another file of this upload.")
             elif not asset and not self.create_missing_assets:
-                status, message = "unknown_asset", self.env._("No asset with this ISIN/symbol.")
+                status, message = (
+                    "unknown_asset",
+                    self.env._("No asset with this ISIN/symbol."),
+                )
             elif not asset:
                 message = message or self.env._("A new asset will be created.")
             if status == "new":
@@ -324,35 +401,40 @@ class InvestingImportBatch(models.Model):
                     "Older than sales already registered: FIFO results of those "
                     "sales will not be recomputed."
                 )
-            vals_list.append({
-                "batch_id": self.id,
-                "attachment_id": attachment.id,
-                "external_id": op.external_id,
-                "date": op.date,
-                "op_type": op.op_type,
-                "raw_type": op.raw_type,
-                "isin": op.isin,
-                "crypto_symbol": op.crypto_symbol,
-                "name": op.name,
-                "company_id": asset.id if asset else False,
-                "shares": op.shares,
-                "price": op.price,
-                "amount": op.amount,
-                "fee": op.fee,
-                "tax": op.tax,
-                "currency": op.currency,
-                "savings_plan": op.savings_plan,
-                "status": status,
-                "message": message,
-                "fifo_warning": fifo_warning,
-            })
+            vals_list.append(
+                {
+                    "batch_id": self.id,
+                    "attachment_id": attachment.id,
+                    "external_id": op.external_id,
+                    "date": op.date,
+                    "op_type": op.op_type,
+                    "raw_type": op.raw_type,
+                    "isin": op.isin,
+                    "crypto_symbol": op.crypto_symbol,
+                    "name": op.name,
+                    "company_id": asset.id if asset else False,
+                    "shares": op.shares,
+                    "price": op.price,
+                    "amount": op.amount,
+                    "fee": op.fee,
+                    "tax": op.tax,
+                    "currency": op.currency,
+                    "savings_plan": op.savings_plan,
+                    "status": status,
+                    "message": message,
+                    "fifo_warning": fifo_warning,
+                }
+            )
         self.line_ids.unlink()
         self.env["investing.import.batch.line"].create(vals_list)
 
-        summary = [self.env._(
-            "%(count)s operations read from %(files)s files.",
-            count=len(ops), files=len(self.attachment_ids),
-        )]
+        summary = [
+            self.env._(
+                "%(count)s operations read from %(files)s files.",
+                count=len(ops),
+                files=len(self.attachment_ids),
+            )
+        ]
         if errors:
             summary.append(self.env._("Files that could not be read:"))
             summary += [f"  ✗ {error}" for error in errors]
@@ -395,8 +477,12 @@ class InvestingImportBatchLine(models.Model):
     status = fields.Selection(selection=LINE_STATUS, required=True, default="new")
     message = fields.Char()
     fifo_warning = fields.Boolean()
-    history_id = fields.Many2one("investing.buy.sell.history", readonly=True, ondelete="set null")
-    dividend_id = fields.Many2one("investing.dividend", readonly=True, ondelete="set null")
+    history_id = fields.Many2one(
+        "investing.buy.sell.history", readonly=True, ondelete="set null"
+    )
+    dividend_id = fields.Many2one(
+        "investing.dividend", readonly=True, ondelete="set null"
+    )
 
     def _get_or_create_asset(self):
         self.ensure_one()
@@ -414,15 +500,19 @@ class InvestingImportBatchLine(models.Model):
             asset = Asset.search([("isin", "=", self.isin)], limit=1)
             # Placeholder ticker until the background job resolves it from the ISIN.
             vals = {
-                "isin": self.isin, "ticker": self.isin, "ticker_state": "pending",
+                "isin": self.isin,
+                "ticker": self.isin,
+                "ticker_state": "pending",
                 "asset_type": guess_asset_type(self.name),
             }
         if not asset:
-            asset = Asset.create({
-                "name": self.name or self.isin or self.crypto_symbol,
-                "currency": self.currency,
-                **vals,
-            })
+            asset = Asset.create(
+                {
+                    "name": self.name or self.isin or self.crypto_symbol,
+                    "currency": self.currency,
+                    **vals,
+                }
+            )
         self.company_id = asset
         return asset
 
@@ -434,36 +524,51 @@ class InvestingImportBatchLine(models.Model):
             "source": self.batch_id.broker,
             "external_id": self.external_id,
             "import_batch_id": self.batch_id.id,
-            "match_key": match_key(self.isin or f"CRYPTO:{self.crypto_symbol}", self.op_type),
+            "match_key": match_key(
+                self.isin or f"CRYPTO:{self.crypto_symbol}", self.op_type
+            ),
             # A per-operation PDF is the supporting document of that operation.
             "document_id": self.attachment_id.id if is_pdf else False,
         }
         if self.op_type == "dividend":
-            self.dividend_id = self.env["investing.dividend"].create({
-                "company_id": asset.id,
-                "date": self.date,
-                "gross_amount": self.amount,
-                "withholding_tax": self.tax,
-                "currency": self.currency,
-                **keys,
-            })
+            self.dividend_id = self.env["investing.dividend"].create(
+                {
+                    "company_id": asset.id,
+                    "date": self.date,
+                    "gross_amount": self.amount,
+                    "withholding_tax": self.tax,
+                    "currency": self.currency,
+                    **keys,
+                }
+            )
         else:
             Portfolio = self.env["investing.portfolio"]
             if self.op_type == "buy":
                 Portfolio._register_buy(
-                    asset, self.date, self.shares, self.price, self.fee,
+                    asset,
+                    self.date,
+                    self.shares,
+                    self.price,
+                    self.fee,
                     extra_vals={**keys, "savings_plan": self.savings_plan},
                 )
             else:
                 position = Portfolio.search([("company_id", "=", asset.id)], limit=1)
                 if not position:
                     raise UserError(
-                        self.env._("There is no position of %(asset)s to sell.",
-                                   asset=asset.display_name)
+                        self.env._(
+                            "There is no position of %(asset)s to sell.",
+                            asset=asset.display_name,
+                        )
                     )
-                position.sell(self.shares, self.price, self.date, fee=self.fee, extra_vals=keys)
+                position.sell(
+                    self.shares, self.price, self.date, fee=self.fee, extra_vals=keys
+                )
             self.history_id = self.env["investing.buy.sell.history"].search(
-                [("source", "=", keys["source"]), ("external_id", "=", self.external_id)],
+                [
+                    ("source", "=", keys["source"]),
+                    ("external_id", "=", self.external_id),
+                ],
                 limit=1,
             )
         self.write({"status": "imported", "message": False})

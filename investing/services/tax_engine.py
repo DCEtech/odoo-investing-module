@@ -194,7 +194,8 @@ class _Lot:
     repurchase: float = 0.0  # units of this lot counted as repurchase of a loss
 
 
-def repurchase_adjustments(
+# Complex on purpose: the rule is replayed step by step as verified (DGT V0913-08).
+def repurchase_adjustments(  # noqa: C901
     operations: Iterable[Operation], window: RepurchaseWindow | None
 ) -> dict[int, SaleAdjustment]:
     """Replay FIFO for ONE asset and apply the repurchase rules to every sale.
@@ -220,7 +221,9 @@ def repurchase_adjustments(
     used = {op.key: 0.0 for op in buys}  # units of each buy already used as repurchase
     future_marks: dict[int, float] = {}  # repurchase units for lots not created yet
     lots: list[_Lot] = []
-    pending: list[list[float]] = []  # deferred units, oldest first: [units, result per unit]
+    pending: list[
+        list[float]
+    ] = []  # deferred units, oldest first: [units, result per unit]
     result: dict[int, SaleAdjustment] = {}
 
     def held_before(moment: datetime) -> float:
@@ -271,13 +274,23 @@ def repurchase_adjustments(
     for op in ordered:
         if op.kind == "buy":
             unit_cost = op.price + (op.fee / op.shares if op.shares else 0.0)
-            lots.append(_Lot(op.key, op.when, op.shares, op.shares, unit_cost,
-                             future_marks.pop(op.key, 0.0)))
+            lots.append(
+                _Lot(
+                    op.key,
+                    op.when,
+                    op.shares,
+                    op.shares,
+                    unit_cost,
+                    future_marks.pop(op.key, 0.0),
+                )
+            )
             continue
 
         # FIFO: consume the oldest lots first (art. 37.2 LIRPF).
         unit_proceeds = op.price - (op.fee / op.shares if op.shares else 0.0)
-        slices: list[tuple[float, float]] = []  # (units, result per unit), acquisition order
+        slices: list[
+            tuple[float, float]
+        ] = []  # (units, result per unit), acquisition order
         repurchase_sold = 0.0
         left = op.shares
         for lot in lots:

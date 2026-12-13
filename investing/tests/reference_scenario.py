@@ -129,7 +129,11 @@ ASSETS = {
     "Share G": {"ticker": "REF-G", "asset_type": "stock"},
     "Index Fund F": {"ticker": "REF-F", "asset_type": "fund"},
     "Bitcoin": {"ticker": "REF-BTC", "asset_type": "crypto", "crypto_symbol": "REFBTC"},
-    "Ethereum": {"ticker": "REF-ETH", "asset_type": "crypto", "crypto_symbol": "REFETH"},
+    "Ethereum": {
+        "ticker": "REF-ETH",
+        "asset_type": "crypto",
+        "crypto_symbol": "REFETH",
+    },
 }
 
 # (date, asset, kind, shares, price, fee) in chronological order.
@@ -169,7 +173,9 @@ def load(env) -> dict:
     Asset = env["investing.company"]
     Portfolio = env["investing.portfolio"]
     assets = {
-        name: Asset.create({"name": name, "currency": "EUR", "ticker_state": "ok", **vals})
+        name: Asset.create(
+            {"name": name, "currency": "EUR", "ticker_state": "ok", **vals}
+        )
         for name, vals in ASSETS.items()
     }
     for day, name, kind, shares, price, fee in OPERATIONS:

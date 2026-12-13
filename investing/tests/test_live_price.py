@@ -14,15 +14,21 @@ class TestSeriesEndState(BaseCase):
     def test_holdings_and_valuation_price_on_last_day(self):
         series = build_series(
             [
-                Movement(date(2025, 1, 1), "buy", 1, shares=2.0, price=100.0, cash=200.0),
+                Movement(
+                    date(2025, 1, 1), "buy", 1, shares=2.0, price=100.0, cash=200.0
+                ),
                 Movement(date(2025, 1, 1), "buy", 2, shares=1.0, price=50.0, cash=50.0),
-                Movement(date(2025, 1, 2), "sell", 2, shares=1.0, price=60.0, cash=60.0),
+                Movement(
+                    date(2025, 1, 2), "sell", 2, shares=1.0, price=60.0, cash=60.0
+                ),
             ],
             {1: [(date(2025, 1, 2), 120.0)]},
             date(2025, 1, 3),
         )
         self.assertEqual(series.holdings, {1: 2.0})  # asset 2 sold out
-        self.assertEqual(series.prices, {1: 120.0})  # last close, not the execution price
+        self.assertEqual(
+            series.prices, {1: 120.0}
+        )  # last close, not the execution price
 
 
 @tagged("post_install", "-at_install")
@@ -31,27 +37,48 @@ class TestLivePriceServer(TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.Asset = cls.env["investing.company"]
-        cls.btc = cls.Asset.create({
-            "name": "Bitcoin", "ticker": "BTC-EUR", "asset_type": "crypto",
-            "crypto_symbol": "BTC", "currency": "EUR", "current_price": 80000.0,
-            "last_update": fields.Datetime.now(),
-        })
-        cls.etf = cls.Asset.create({
-            "name": "ETF", "ticker": "EUNL.DE", "currency": "EUR",
-            "current_price": 100.0, "last_update": fields.Datetime.now(),
-        })
+        cls.btc = cls.Asset.create(
+            {
+                "name": "Bitcoin",
+                "ticker": "BTC-EUR",
+                "asset_type": "crypto",
+                "crypto_symbol": "BTC",
+                "currency": "EUR",
+                "current_price": 80000.0,
+                "last_update": fields.Datetime.now(),
+            }
+        )
+        cls.etf = cls.Asset.create(
+            {
+                "name": "ETF",
+                "ticker": "EUNL.DE",
+                "currency": "EUR",
+                "current_price": 100.0,
+                "last_update": fields.Datetime.now(),
+            }
+        )
 
     def test_live_symbol_only_for_clean_eur_crypto(self):
         self.assertEqual(self.btc.live_symbol, "BTC/EUR")
         self.assertFalse(self.etf.live_symbol)
-        weird = self.Asset.create({
-            "name": "X", "ticker": "X", "asset_type": "crypto", "crypto_symbol": "BT\"C<x>",
-        })
+        weird = self.Asset.create(
+            {
+                "name": "X",
+                "ticker": "X",
+                "asset_type": "crypto",
+                "crypto_symbol": 'BT"C<x>',
+            }
+        )
         self.assertFalse(weird.live_symbol)  # never sent to the browser
-        usd = self.Asset.create({
-            "name": "ETH", "ticker": "ETH-USD", "asset_type": "crypto",
-            "crypto_symbol": "ETH", "currency": "USD",
-        })
+        usd = self.Asset.create(
+            {
+                "name": "ETH",
+                "ticker": "ETH-USD",
+                "asset_type": "crypto",
+                "crypto_symbol": "ETH",
+                "currency": "USD",
+            }
+        )
         self.assertFalse(usd.live_symbol)  # Kraken pair is quoted in EUR
 
     def test_series_lists_crypto_positions_for_live_valuation(self):
@@ -66,7 +93,9 @@ class TestLivePriceServer(TransactionCase):
         History = self.env["investing.price.history"]
         History.create({"company_id": self.etf.id, "date": today, "close_price": 99.0})
         prices = {"BTC-EUR": 85000.0, "EUNL.DE": 101.5}
-        with patch.object(YFinanceService, "get_last_price", side_effect=prices.__getitem__):
+        with patch.object(
+            YFinanceService, "get_last_price", side_effect=prices.__getitem__
+        ):
             self.Asset._cron_refresh_prices()
         self.assertEqual(self.btc.current_price, 85000.0)
         point = History.search([("company_id", "=", self.btc.id), ("date", "=", today)])
@@ -87,10 +116,14 @@ class TestLivePriceServer(TransactionCase):
         self.assertEqual(self.etf.current_price, 102.0)
 
     def test_refresh_skips_pending_and_never_synced(self):
-        pending = self.Asset.create({
-            "name": "New", "ticker": "IE00B4L5Y983", "isin": "IE00B4L5Y983",
-            "ticker_state": "pending",
-        })
+        pending = self.Asset.create(
+            {
+                "name": "New",
+                "ticker": "IE00B4L5Y983",
+                "isin": "IE00B4L5Y983",
+                "ticker_state": "pending",
+            }
+        )
         with patch.object(YFinanceService, "get_last_price", return_value=1.0) as call:
             self.Asset._cron_refresh_prices()
         self.assertNotIn(pending.ticker, [args.args[0] for args in call.call_args_list])
@@ -98,7 +131,7 @@ class TestLivePriceServer(TransactionCase):
 
 # Replaces the browser WebSocket with a fake one the test drives by hand.
 FAKE_SOCKET = r"""
-const service = odoo.loader.modules.get("@investing/live_price/live_price_service");
+const service = odoo.loader.modules.get("@investing/live_price/live_price_service.esm");
 window.__sockets = [];
 service.liveConfig.WebSocket = class {
     constructor(url) {
@@ -129,24 +162,44 @@ class TestLivePriceUi(HttpCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.env.ref("base.user_admin").group_ids += cls.env.ref("investing.group_investing_manager")
-        btc = cls.env["investing.company"].create({
-            "name": "Bitcoin", "ticker": "BTC-EUR", "asset_type": "crypto",
-            "crypto_symbol": "BTC", "currency": "EUR", "current_price": 40000.0,
-        })
-        cls.env["investing.portfolio"]._register_buy(btc, datetime(2025, 1, 10, 10), 0.5, 40000.0)
+        cls.env.ref("base.user_admin").group_ids += cls.env.ref(
+            "investing.group_investing_manager"
+        )
+        btc = cls.env["investing.company"].create(
+            {
+                "name": "Bitcoin",
+                "ticker": "BTC-EUR",
+                "asset_type": "crypto",
+                "crypto_symbol": "BTC",
+                "currency": "EUR",
+                "current_price": 40000.0,
+            }
+        )
+        cls.env["investing.portfolio"]._register_buy(
+            btc, datetime(2025, 1, 10, 10), 0.5, 40000.0
+        )
         # Tiny quantity (no live price: quoted in USD) to check the 8 decimals shown.
-        dust = cls.env["investing.company"].create({
-            "name": "Dust", "ticker": "DUST-USD", "asset_type": "crypto",
-            "crypto_symbol": "DUST", "currency": "USD", "current_price": 1.0,
-        })
-        cls.env["investing.portfolio"]._register_buy(dust, datetime(2025, 1, 10, 10), 0.00000442, 1.0)
+        dust = cls.env["investing.company"].create(
+            {
+                "name": "Dust",
+                "ticker": "DUST-USD",
+                "asset_type": "crypto",
+                "crypto_symbol": "DUST",
+                "currency": "USD",
+                "current_price": 1.0,
+            }
+        )
+        cls.env["investing.portfolio"]._register_buy(
+            dust, datetime(2025, 1, 10, 10), 0.00000442, 1.0
+        )
 
     def _run(self, url, body):
         # The service is loaded before the action renders: patch it, then open the action.
         self.browser_js(
             "/odoo",
-            "(async () => {" + FAKE_SOCKET + f"""
+            "(async () => {"
+            + FAKE_SOCKET
+            + f"""
                 await wait(() => odoo.__WOWL_DEBUG__?.root, "web client");
                 const env = odoo.__WOWL_DEBUG__.root.env;
                 await env.services.action.doAction("{url}");
@@ -157,7 +210,9 @@ class TestLivePriceUi(HttpCase):
         )
 
     def test_chart_follows_live_price_and_rejects_bad_messages(self):
-        self._run("investing.investing_performance_action", """
+        self._run(
+            "investing.investing_performance_action",
+            """
             const ws = await wait(() => window.__sockets[0], "socket opened");
             if (ws.url !== "wss://ws.kraken.com/v2") { throw new Error("Unexpected URL " + ws.url); }
             await wait(() => ws.sent.length, "subscription");
@@ -188,10 +243,13 @@ class TestLivePriceUi(HttpCase):
             ws.push(ticker("BTC/EUR", 66000));
             await sleep(1300);
             if (invested() !== "2200000") { throw new Error("Jump accepted: " + invested()); }
-        """)
+        """,
+        )
 
     def test_portfolio_list_shows_live_value(self):
-        self._run("investing.action_investing_portfolio", """
+        self._run(
+            "investing.action_investing_portfolio",
+            """
             const ws = await wait(() => window.__sockets[0], "socket opened");
             await wait(() => ws.sent.length, "subscription");
             ws.push(ticker("BTC/EUR", 42000));
@@ -203,4 +261,5 @@ class TestLivePriceUi(HttpCase):
             for (const expected of ["2100000", "100000", "500", "050", "000000442"]) {
                 if (!cells.includes(expected)) { throw new Error(`Missing ${expected} in: ${cells}`); }
             }
-        """)
+        """,
+        )

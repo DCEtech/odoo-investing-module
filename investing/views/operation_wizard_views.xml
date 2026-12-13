@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8" ?>
 <odoo>
     <record id="view_operation_wizard_form" model="ir.ui.view">
         <field name="name">investing.operation.wizard.form</field>
@@ -6,51 +6,81 @@
         <field name="arch" type="xml">
             <form>
                 <group>
-                    <field name="operation_type" widget="radio" options="{'horizontal': true}"/>
+                    <field
+                        name="operation_type"
+                        widget="radio"
+                        options="{'horizontal': true}"
+                    />
                 </group>
                 <div class="text-muted" invisible="operation_type">
                     Choose first whether you are recording a buy or a sell.
                 </div>
                 <group invisible="not operation_type">
                     <group>
-                        <field name="allowed_company_ids" invisible="1"/>
-                        <field name="company_id" required="operation_type"
-                               domain="[('id', 'in', allowed_company_ids)]"
-                               options="{'no_create': True, 'no_open': True}"/>
-                        <field name="date" required="operation_type"/>
-                        <field name="available_shares" readonly="1"
-                               invisible="operation_type != 'sell' or not company_id"
-                               options="{'digits': [16, 8], 'minDigits': 2, 'min_display_digits': 2}"/>
+                        <field name="allowed_company_ids" invisible="1" />
+                        <field
+                            name="company_id"
+                            required="operation_type"
+                            domain="[('id', 'in', allowed_company_ids)]"
+                            options="{'no_create': True, 'no_open': True}"
+                        />
+                        <field name="date" required="operation_type" />
+                        <field
+                            name="available_shares"
+                            readonly="1"
+                            invisible="operation_type != 'sell' or not company_id"
+                            options="{'digits': [16, 8], 'minDigits': 2, 'min_display_digits': 2}"
+                        />
                     </group>
                     <group>
-                        <field name="shares" required="operation_type"
-                               options="{'digits': [16, 8], 'minDigits': 2, 'min_display_digits': 2}"/>
-                        <field name="price" required="operation_type"/>
-                        <field name="fee"/>
+                        <field
+                            name="shares"
+                            required="operation_type"
+                            options="{'digits': [16, 8], 'minDigits': 2, 'min_display_digits': 2}"
+                        />
+                        <field name="price" required="operation_type" />
+                        <field name="fee" />
                     </group>
                 </group>
-                <group string="Summary" invisible="operation_type != 'buy' or not shares">
-                    <field name="total_cost" readonly="1"/>
+                <group
+                    string="Summary"
+                    invisible="operation_type != 'buy' or not shares"
+                >
+                    <field name="total_cost" readonly="1" />
                 </group>
-                <group string="Summary" invisible="operation_type != 'sell' or not shares or preview_error">
-                    <field name="proceeds" readonly="1"/>
-                    <field name="fifo_cost" readonly="1"/>
-                    <field name="estimated_profit" readonly="1"
-                           decoration-success="estimated_profit &gt; 0"
-                           decoration-danger="estimated_profit &lt; 0"/>
+                <group
+                    string="Summary"
+                    invisible="operation_type != 'sell' or not shares or preview_error"
+                >
+                    <field name="proceeds" readonly="1" />
+                    <field name="fifo_cost" readonly="1" />
+                    <field
+                        name="estimated_profit"
+                        readonly="1"
+                        decoration-success="estimated_profit &gt; 0"
+                        decoration-danger="estimated_profit &lt; 0"
+                    />
                     <div colspan="2" class="text-muted small">
                         FIFO result of this sale (oldest shares first, fees included). The fiscal
                         year may still defer part of a loss because of a repurchase.
                     </div>
                 </group>
-                <div class="alert alert-warning" role="alert"
-                     invisible="operation_type != 'sell' or not preview_error">
-                    <field name="preview_error" readonly="1" nolabel="1"/>
+                <div
+                    class="alert alert-warning"
+                    role="alert"
+                    invisible="operation_type != 'sell' or not preview_error"
+                >
+                    <field name="preview_error" readonly="1" nolabel="1" />
                 </div>
                 <footer>
-                    <button name="action_confirm" type="object" string="Confirm"
-                            class="btn-primary" invisible="not operation_type"/>
-                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                    <button
+                        name="action_confirm"
+                        type="object"
+                        string="Confirm"
+                        class="btn-primary"
+                        invisible="not operation_type"
+                    />
+                    <button string="Cancel" class="btn-secondary" special="cancel" />
                 </footer>
             </form>
         </field>

@@ -48,7 +48,8 @@ SIGNED_LINE_RE = re.compile(
 )
 FX_RE = re.compile(rf"(?P<rate>{NUM})\s+EUR/(?P<cur>[A-Z]{{3}})")
 EXECUTION_ID_RE = re.compile(
-    r"(?:EJECUCI[ÓO]N|AUSF[ÜU]HRUNG|EXECUTION|ESECUZIONE)\s+([0-9a-f]{4}-[0-9a-f]{4})", re.I
+    r"(?:EJECUCI[ÓO]N|AUSF[ÜU]HRUNG|EXECUTION|ESECUZIONE)\s+([0-9a-f]{4}-[0-9a-f]{4})",
+    re.I,
 )
 FOOTER_ID_RE = re.compile(r"/\s*(\d{6,})\s*/\s*([0-9a-f]{4}-[0-9a-f]{4})\s*$")
 BOOKING_DATE_RE = re.compile(rf"{DATE}\s+{NUM}\s+[A-Z]{{3}}$")
@@ -58,15 +59,31 @@ CRYPTO_MARKERS = ("CRIPTO", "KRYPTO", "CRYPTO")
 NAME_SYMBOL_RE = re.compile(r"^(?P<name>.*?)\s*\((?P<symbol>[A-Z0-9]{2,10})\)$")
 
 DIVIDEND_TITLES = {
-    "DIVIDENDO", "DIVIDENDE", "DIVIDEND", "DISTRIBUCIÓN", "AUSSCHÜTTUNG", "DISTRIBUTION",
+    "DIVIDENDO",
+    "DIVIDENDE",
+    "DIVIDEND",
+    "DISTRIBUCIÓN",
+    "AUSSCHÜTTUNG",
+    "DISTRIBUTION",
 }
-SAVINGS_MARKERS = ("PLAN DE INVERSIÓN", "SPARPLAN", "SAVINGS PLAN", "PIANO DI ACCUMULO",
-                   "SAVEBACK")
+SAVINGS_MARKERS = (
+    "PLAN DE INVERSIÓN",
+    "SPARPLAN",
+    "SAVINGS PLAN",
+    "PIANO DI ACCUMULO",
+    "SAVEBACK",
+)
 SELL_RE = re.compile(r"(venta|verkauf|sell|vendita|vente)", re.I)
 BUY_RE = re.compile(r"(compra|kauf|buy|acquisto|achat)", re.I)
-SUMMARY_RE = re.compile(r"(order|orden|ejecuci[óo]n|ausf[üu]hrung|execution|esecuzione)", re.I)
-FEE_RE = re.compile(r"(tarifa|comisi|coste|fremdkosten|geb[üu]hr|fee|commission|costi)", re.I)
-TAX_RE = re.compile(r"(retenci|impuesto|steuer|ritenuta|withholding|tax|imposta|solidarit)", re.I)
+SUMMARY_RE = re.compile(
+    r"(order|orden|ejecuci[óo]n|ausf[üu]hrung|execution|esecuzione)", re.I
+)
+FEE_RE = re.compile(
+    r"(tarifa|comisi|coste|fremdkosten|geb[üu]hr|fee|commission|costi)", re.I
+)
+TAX_RE = re.compile(
+    r"(retenci|impuesto|steuer|ritenuta|withholding|tax|imposta|solidarit)", re.I
+)
 
 
 def pdf_to_text(content: bytes) -> str:
@@ -115,7 +132,11 @@ class TradeRepublicPdfParser(BaseParser):
     def _parse_document(self, lines: list[str], text: str) -> ImportedOperation:
         upper = text.upper()
         isin_index, isin = next(
-            ((i, m.group(1)) for i, line in enumerate(lines) if (m := ISIN_RE.search(line))),
+            (
+                (i, m.group(1))
+                for i, line in enumerate(lines)
+                if (m := ISIN_RE.search(line))
+            ),
             (None, ""),
         )
         crypto_symbol = ""
@@ -127,7 +148,9 @@ class TradeRepublicPdfParser(BaseParser):
             position = self._find_position(lines, len(lines), window=len(lines))
             named = NAME_SYMBOL_RE.match(position["name"].strip())
             if not named:
-                raise ImportFormatError("Crypto document without a symbol such as (BTC).")
+                raise ImportFormatError(
+                    "Crypto document without a symbol such as (BTC)."
+                )
             name, crypto_symbol = named["name"], named["symbol"]
         else:
             raise ImportFormatError("No ISIN found in the document.")
@@ -135,7 +158,12 @@ class TradeRepublicPdfParser(BaseParser):
         is_dividend = any(line.upper() in DIVIDEND_TITLES for line in lines)
         savings_plan = any(marker in upper for marker in SAVINGS_MARKERS)
         summary = next(
-            (line for line in lines if SUMMARY_RE.search(line) and re.search(DATE, line)), ""
+            (
+                line
+                for line in lines
+                if SUMMARY_RE.search(line) and re.search(DATE, line)
+            ),
+            "",
         )
         if is_dividend:
             op_type = "dividend"
@@ -146,7 +174,9 @@ class TradeRepublicPdfParser(BaseParser):
         elif BUY_RE.search(summary):
             op_type = "buy"
         else:
-            raise ImportFormatError("Unknown document type (not a buy, sale or dividend).")
+            raise ImportFormatError(
+                "Unknown document type (not a buy, sale or dividend)."
+            )
 
         fee = tax = 0.0
         for line in lines:
@@ -165,7 +195,11 @@ class TradeRepublicPdfParser(BaseParser):
         price = abs(parse_number(position["price"]))
         gross = abs(parse_number(position["amount"]))
         currency = position["cur"]
-        message = "Saveback: bonus from the broker invested for you." if "SAVEBACK" in upper else ""
+        message = (
+            "Saveback: bonus from the broker invested for you."
+            if "SAVEBACK" in upper
+            else ""
+        )
         fx = FX_RE.search(text)
         if currency != "EUR" and fx and fx["cur"] == currency:
             # Spanish tax law: convert at the exchange rate of the operation date.
@@ -196,10 +230,12 @@ class TradeRepublicPdfParser(BaseParser):
     def _find_position(lines: list[str], isin_index: int, window: int = 4):
         # The position row sits just above the ISIN, sometimes with a second
         # line of the security name in between. Crypto: search the whole document.
-        for line in reversed(lines[max(0, isin_index - window):isin_index]):
+        for line in reversed(lines[max(0, isin_index - window) : isin_index]):
             if match := POSITION_RE.match(line):
                 return match
-        raise ImportFormatError("The position row (quantity, price, amount) was not found.")
+        raise ImportFormatError(
+            "The position row (quantity, price, amount) was not found."
+        )
 
     @staticmethod
     def _operation_date(lines: list[str], summary: str, is_dividend: bool) -> datetime:
@@ -209,7 +245,7 @@ class TradeRepublicPdfParser(BaseParser):
                 if match := BOOKING_DATE_RE.search(line):
                     return _to_utc(match.group(1), None)
         elif summary and (day := re.search(DATE, summary)):
-            time = TIME_RE.search(summary[day.end():])
+            time = TIME_RE.search(summary[day.end() :])
             return _to_utc(day.group(1), time.group(1) if time else None)
         for line in lines:
             if match := HEADER_DATE_RE.search(line):

@@ -1,12 +1,12 @@
 /** @odoo-module **/
 // Copyright 2026 Daniel Cejudo Echeverry
 // License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
-import { Component, useEffect, useState } from "@odoo/owl";
-import { _t } from "@web/core/l10n/translation";
-import { registry } from "@web/core/registry";
-import { useService } from "@web/core/utils/hooks";
-import { formatFloat } from "@web/views/fields/formatters";
-import { standardFieldProps } from "@web/views/fields/standard_field_props";
+import {Component, useEffect, useState} from "@odoo/owl";
+import {_t} from "@web/core/l10n/translation";
+import {registry} from "@web/core/registry";
+import {useService} from "@web/core/utils/hooks";
+import {formatFloat} from "@web/views/fields/formatters";
+import {standardFieldProps} from "@web/views/fields/standard_field_props";
 
 /**
  * Portfolio figure (value, profit or ROI) recomputed with the real-time price
@@ -14,15 +14,18 @@ import { standardFieldProps } from "@web/views/fields/standard_field_props";
  */
 export class LiveMetricField extends Component {
     static template = "investing.LiveMetricField";
-    static props = { ...standardFieldProps, metric: { type: String, optional: true } };
-    static defaultProps = { metric: "value" };
+    static props = {...standardFieldProps, metric: {type: String, optional: true}};
+    static defaultProps = {metric: "value"};
 
     setup() {
         const live = useService("investing_live_prices");
         this.live = useState(live.state);
         this.title = _t("Real-time price (Kraken)");
         useEffect(
-            (symbol) => (symbol ? live.subscribe(symbol, this.props.record.data.market_price) : undefined),
+            (symbol) =>
+                symbol
+                    ? live.subscribe(symbol, this.props.record.data.market_price)
+                    : undefined,
             () => [this.props.record.data.live_symbol]
         );
     }
@@ -59,7 +62,7 @@ export class LiveMetricField extends Component {
 
     get formattedValue() {
         const digits = this.props.record.fields[this.props.name].digits || [16, 2];
-        return formatFloat(this.value, { digits });
+        return formatFloat(this.value, {digits});
     }
 }
 
@@ -67,5 +70,5 @@ registry.category("fields").add("investing_live_metric", {
     component: LiveMetricField,
     displayName: _t("Live metric"),
     supportedTypes: ["float"],
-    extractProps: ({ options }) => ({ metric: options.metric || "value" }),
+    extractProps: ({options}) => ({metric: options.metric || "value"}),
 });

@@ -23,19 +23,19 @@ msgstr ""
 
 #. module: investing
 #. odoo-python
-#: code:addons/investing/wizard/import_statement_wizard.py:0
+#: code:addons/investing/wizards/import_statement_wizard.py:0
 msgid "%(file)s is larger than 5 MB."
 msgstr ""
 
 #. module: investing
 #. odoo-python
-#: code:addons/investing/wizard/import_statement_wizard.py:0
+#: code:addons/investing/wizards/import_statement_wizard.py:0
 msgid "%(file)s is not a text CSV."
 msgstr ""
 
 #. module: investing
 #. odoo-python
-#: code:addons/investing/wizard/import_statement_wizard.py:0
+#: code:addons/investing/wizards/import_statement_wizard.py:0
 msgid "%(file)s is not a valid PDF."
 msgstr ""
 
@@ -53,13 +53,13 @@ msgstr ""
 
 #. module: investing
 #. odoo-python
-#: code:addons/investing/wizard/import_statement_wizard.py:0
+#: code:addons/investing/wizards/import_statement_wizard.py:0
 msgid "%(file)s: only %(types)s files are accepted."
 msgstr ""
 
 #. module: investing
 #. odoo-python
-#: code:addons/investing/wizard/import_statement_wizard.py:0
+#: code:addons/investing/wizards/import_statement_wizard.py:0
 msgid "%s files"
 msgstr ""
 
@@ -77,19 +77,19 @@ msgstr ""
 
 #. module: investing
 #. odoo-javascript
-#: code:addons/investing/static/src/performance_chart/performance_chart.js:0
+#: code:addons/investing/static/src/performance_chart/performance_chart.esm.js:0
 msgid "1M"
 msgstr ""
 
 #. module: investing
 #. odoo-javascript
-#: code:addons/investing/static/src/performance_chart/performance_chart.js:0
+#: code:addons/investing/static/src/performance_chart/performance_chart.esm.js:0
 msgid "1Y"
 msgstr ""
 
 #. module: investing
 #. odoo-javascript
-#: code:addons/investing/static/src/performance_chart/performance_chart.js:0
+#: code:addons/investing/static/src/performance_chart/performance_chart.esm.js:0
 msgid "6M"
 msgstr ""
 
@@ -113,7 +113,7 @@ msgstr ""
 
 #. module: investing
 #. odoo-javascript
-#: code:addons/investing/static/src/performance_chart/performance_chart.js:0
+#: code:addons/investing/static/src/performance_chart/performance_chart.esm.js:0
 msgid "All"
 msgstr ""
 
@@ -271,7 +271,7 @@ msgstr ""
 
 #. module: investing
 #. odoo-python
-#: code:addons/investing/wizard/operation_wizard.py:0
+#: code:addons/investing/wizards/operation_wizard.py:0
 msgid "Choose whether it is a buy or a sell."
 msgstr ""
 
@@ -346,7 +346,7 @@ msgstr ""
 
 #. module: investing
 #. odoo-javascript
-#: code:addons/investing/static/src/performance_chart/performance_chart.js:0
+#: code:addons/investing/static/src/performance_chart/performance_chart.esm.js:0
 #: code:addons/investing/static/src/performance_chart/performance_chart.xml:0
 msgid "Contributed capital"
 msgstr ""
@@ -545,7 +545,7 @@ msgstr ""
 
 #. module: investing
 #. odoo-javascript
-#: code:addons/investing/static/src/performance_chart/performance_chart.js:0
+#: code:addons/investing/static/src/performance_chart/performance_chart.esm.js:0
 #: code:addons/investing/static/src/performance_chart/performance_chart.xml:0
 msgid "Difference"
 msgstr ""
@@ -670,7 +670,7 @@ msgstr ""
 
 #. module: investing
 #. odoo-python
-#: code:addons/investing/wizard/operation_wizard.py:0
+#: code:addons/investing/wizards/operation_wizard.py:0
 msgid "Fill in the asset and the date."
 msgstr ""
 
@@ -836,7 +836,7 @@ msgstr ""
 
 #. module: investing
 #. odoo-javascript
-#: code:addons/investing/static/src/performance_chart/performance_chart.js:0
+#: code:addons/investing/static/src/performance_chart/performance_chart.esm.js:0
 #: code:addons/investing/static/src/performance_chart/performance_chart.xml:0
 msgid "Invested capital"
 msgstr ""
@@ -994,7 +994,7 @@ msgstr ""
 
 #. module: investing
 #. odoo-javascript
-#: code:addons/investing/static/src/live_price/live_metric_field.js:0
+#: code:addons/investing/static/src/live_price/live_metric_field.esm.js:0
 msgid "Live metric"
 msgstr ""
 
@@ -1349,7 +1349,7 @@ msgstr ""
 
 #. module: investing
 #. odoo-javascript
-#: code:addons/investing/static/src/live_price/live_metric_field.js:0
+#: code:addons/investing/static/src/live_price/live_metric_field.esm.js:0
 msgid "Real-time price (Kraken)"
 msgstr ""
 
@@ -1615,7 +1615,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/investing/models/buy_sell_history.py:0
 #: code:addons/investing/models/portfolio.py:0
-#: code:addons/investing/wizard/operation_wizard.py:0
+#: code:addons/investing/wizards/operation_wizard.py:0
 msgid "The fee cannot be negative."
 msgstr ""
 
@@ -1645,7 +1645,7 @@ msgstr ""
 #. module: investing
 #. odoo-python
 #: code:addons/investing/models/buy_sell_history.py:0
-#: code:addons/investing/wizard/operation_wizard.py:0
+#: code:addons/investing/wizards/operation_wizard.py:0
 msgid "The number of shares must be positive."
 msgstr ""
 
@@ -1670,14 +1670,14 @@ msgstr ""
 #. module: investing
 #. odoo-python
 #: code:addons/investing/models/buy_sell_history.py:0
-#: code:addons/investing/wizard/operation_wizard.py:0
+#: code:addons/investing/wizards/operation_wizard.py:0
 msgid "The price cannot be negative."
 msgstr ""
 
 #. module: investing
 #. odoo-python
 #: code:addons/investing/models/buy_sell_history.py:0
-#: code:addons/investing/wizard/operation_wizard.py:0
+#: code:addons/investing/wizards/operation_wizard.py:0
 msgid "The purchase price must be positive."
 msgstr ""
 
@@ -1868,7 +1868,7 @@ msgstr ""
 
 #. module: investing
 #. odoo-python
-#: code:addons/investing/wizard/operation_wizard.py:0
+#: code:addons/investing/wizards/operation_wizard.py:0
 msgid "You do not hold this asset."
 msgstr ""
 

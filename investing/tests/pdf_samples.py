@@ -17,7 +17,9 @@ FOOTER = """Este documento ha sido creado automáticamente y por lo tanto no nec
 Trade Republic Bank GmbH www.traderepublic.com
 ABRE / {doc_date} / 12345678 / ffff-0000"""
 
-BUY_APPLE = HEADER.format(doc_date="03.02.2025", exec_id="b001-0001") + """LIQUIDACIÓN DE VALORES
+BUY_APPLE = (
+    HEADER.format(doc_date="03.02.2025", exec_id="b001-0001")
+    + """LIQUIDACIÓN DE VALORES
 RESUMEN
 Market-OrderCompra el día 03.02.2025 a las 11:15 (Europe/Berlin).
 POSICIÓN CANTIDAD COTIZACIÓN IMPORTE
@@ -32,9 +34,13 @@ TOTAL 181,00 EUR
 RESERVA
 CUENTA DE EFECTIVO FECHA VALOR IMPORTE
 ES0000000000000000000000 05.02.2025 -181,00 EUR
-""" + FOOTER.format(doc_date="03.02.2025")
+"""
+    + FOOTER.format(doc_date="03.02.2025")
+)
 
-SELL_WORLD = HEADER.format(doc_date="15.09.2025", exec_id="5e11-0002") + """LIQUIDACIÓN DE VALORES
+SELL_WORLD = (
+    HEADER.format(doc_date="15.09.2025", exec_id="5e11-0002")
+    + """LIQUIDACIÓN DE VALORES
 RESUMEN
 Market-OrderVenta a día 15.09.2025, a las 16:15 (Europe/Berlin) en Lang & Schwarz Exchange.
 POSICIÓN CANTIDAD COTIZACIÓN IMPORTE
@@ -45,7 +51,9 @@ CUENTA
 POSICIÓN IMPORTE
 Tarifa plana por costes del servicio de ejecución de terceros -1,00 EUR
 TOTAL 94,50 EUR
-""" + FOOTER.format(doc_date="15.09.2025")
+"""
+    + FOOTER.format(doc_date="15.09.2025")
+)
 
 SAVINGS_PLAN_2026 = """TRADE REPUBLIC BANK GMBH
 Nombre Apellido PÁGINA 1 de 1

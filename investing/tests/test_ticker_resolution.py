@@ -14,7 +14,10 @@ MSCI_WORLD = [
     {"symbol": "EUNL.DE", "quoteType": "ETF"},
     {"symbol": "SWDA.L", "quoteType": "ETF"},
 ]
-APPLE = [{"symbol": "AAPL", "quoteType": "EQUITY"}, {"symbol": "^AAPL", "quoteType": "INDEX"}]
+APPLE = [
+    {"symbol": "AAPL", "quoteType": "EQUITY"},
+    {"symbol": "^AAPL", "quoteType": "INDEX"},
+]
 
 
 @tagged("post_install", "-at_install")
@@ -55,18 +58,24 @@ class TestTickerResolution(TransactionCase):
         wizard = self.env["investing.import.statement.wizard"].create(
             {"attachment_ids": [(6, 0, attachment.ids)]}
         )
-        batch = self.env["investing.import.batch"].browse(wizard.action_preview()["res_id"])
+        batch = self.env["investing.import.batch"].browse(
+            wizard.action_preview()["res_id"]
+        )
         batch.action_import()
         world = self.Asset.search([("isin", "=", "IE00B4L5Y983")])
         apple = self.Asset.search([("isin", "=", "US0378331005")])
         btc = self.Asset.search([("crypto_symbol", "=", "BTC")])
-        self.assertEqual((world.ticker_state, world.ticker), ("pending", "IE00B4L5Y983"))
+        self.assertEqual(
+            (world.ticker_state, world.ticker), ("pending", "IE00B4L5Y983")
+        )
         # First guess from the name, before Yahoo answers.
         self.assertEqual((world.asset_type, apple.asset_type), ("etf", "stock"))
         self.assertEqual(btc.ticker_state, "ok")  # BTC-EUR is already a Yahoo ticker
 
-        with patch.object(YFinanceService, "search_isin", side_effect=self._search), \
-                patch.object(type(self.Asset), "action_sync_data") as sync:
+        with (
+            patch.object(YFinanceService, "search_isin", side_effect=self._search),
+            patch.object(type(self.Asset), "action_sync_data") as sync,
+        ):
             self.Asset._cron_resolve_pending_tickers()
         self.assertEqual((world.ticker, world.ticker_state), ("EUNL.DE", "ok"))
         self.assertEqual((apple.ticker, apple.ticker_state), ("AAPL", "review"))
@@ -77,33 +86,47 @@ class TestTickerResolution(TransactionCase):
         self.assertEqual(sync.call_count, 3)
 
     def test_yahoo_failure_keeps_asset_pending(self):
-        asset = self.Asset.create({
-            "name": "X", "ticker": "IE00B4L5Y983", "isin": "IE00B4L5Y983",
-        })
+        asset = self.Asset.create(
+            {
+                "name": "X",
+                "ticker": "IE00B4L5Y983",
+                "isin": "IE00B4L5Y983",
+            }
+        )
         asset.ticker_state = "pending"
-        with patch.object(YFinanceService, "search_isin", side_effect=ConnectionError("down")):
+        with patch.object(
+            YFinanceService, "search_isin", side_effect=ConnectionError("down")
+        ):
             self.Asset._cron_resolve_pending_tickers()
         self.assertEqual(asset.ticker_state, "pending")
         self.assertIn("down", asset.ticker_note)
 
     def test_sync_all_skips_pending(self):
-        pending = self.Asset.create({"name": "P", "ticker": "IE00B4L5Y983", "isin": "IE00B4L5Y983"})
+        pending = self.Asset.create(
+            {"name": "P", "ticker": "IE00B4L5Y983", "isin": "IE00B4L5Y983"}
+        )
         pending.ticker_state = "pending"
         with patch.object(type(self.Asset), "action_sync_data", autospec=True) as sync:
             self.Asset.action_sync_all_companies()
         self.assertNotIn(pending, [call.args[0] for call in sync.call_args_list])
 
     def test_manual_ticker_edit_confirms(self):
-        asset = self.Asset.create({"name": "A", "ticker": "AAPL", "isin": "US0378331005"})
+        asset = self.Asset.create(
+            {"name": "A", "ticker": "AAPL", "isin": "US0378331005"}
+        )
         asset.write({"ticker_state": "review"})
         asset.ticker = "APC.DE"
         self.assertEqual(asset.ticker_state, "ok")
 
     def test_never_synced_crypto_gets_synced(self):
-        btc = self.Asset.create({
-            "name": "Bitcoin", "ticker": "BTC-EUR", "asset_type": "crypto",
-            "crypto_symbol": "BTC",
-        })
+        btc = self.Asset.create(
+            {
+                "name": "Bitcoin",
+                "ticker": "BTC-EUR",
+                "asset_type": "crypto",
+                "crypto_symbol": "BTC",
+            }
+        )
         with patch.object(type(self.Asset), "action_sync_data", autospec=True) as sync:
             self.Asset._cron_resolve_pending_tickers()
         self.assertIn(btc, [call.args[0] for call in sync.call_args_list])

@@ -19,5 +19,14 @@ def migrate(cr, version):
     cr.execute("SELECT id, name FROM investing_company WHERE asset_type = 'security'")
     for asset_id, name in cr.fetchall():
         name = name or ""
-        kind = "etf" if _ETF_RE.search(name) else "fund" if _FUND_RE.search(name) else "stock"
-        cr.execute("UPDATE investing_company SET asset_type = %s WHERE id = %s", (kind, asset_id))
+        kind = (
+            "etf"
+            if _ETF_RE.search(name)
+            else "fund"
+            if _FUND_RE.search(name)
+            else "stock"
+        )
+        cr.execute(
+            "UPDATE investing_company SET asset_type = %s WHERE id = %s",
+            (kind, asset_id),
+        )

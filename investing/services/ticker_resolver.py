@@ -14,7 +14,19 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 # Order = preference. Yahoo suffixes of EUR-quoted exchanges.
-EUR_SUFFIXES = (".DE", ".F", ".AS", ".PA", ".MC", ".MI", ".BR", ".VI", ".LS", ".HE", ".IR")
+EUR_SUFFIXES = (
+    ".DE",
+    ".F",
+    ".AS",
+    ".PA",
+    ".MC",
+    ".MI",
+    ".BR",
+    ".VI",
+    ".LS",
+    ".HE",
+    ".IR",
+)
 TRADABLE_TYPES = {"EQUITY", "ETF", "MUTUALFUND"}
 
 
@@ -43,7 +55,9 @@ def choose_ticker(quotes: Iterable[dict]) -> TickerChoice | None:
     for suffix in EUR_SUFFIXES:
         for symbol in symbols:
             if symbol.upper().endswith(suffix):
-                return TickerChoice(symbol, True, f"EUR listing ({suffix}).", types[symbol])
+                return TickerChoice(
+                    symbol, True, f"EUR listing ({suffix}).", types[symbol]
+                )
     return TickerChoice(
         symbols[0],
         False,

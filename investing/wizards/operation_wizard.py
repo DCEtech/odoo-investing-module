@@ -29,16 +29,21 @@ class OperationWizard(models.TransientModel):
     date = fields.Datetime(default=fields.Datetime.now)
     shares = fields.Float(string="Number of Shares")
     price = fields.Float(string="Price per Share")
-    fee = fields.Float(help="Broker fee. Buy: added to the cost. Sell: subtracted from "
-                            "the proceeds (art. 35 LIRPF).")
+    fee = fields.Float(
+        help="Broker fee. Buy: added to the cost. Sell: subtracted from "
+        "the proceeds (art. 35 LIRPF)."
+    )
     available_shares = fields.Float(
         compute="_compute_available_shares",
-        help="Shares held on the chosen date (only lots bought until then can be sold).",
+        help="Shares held on the chosen date (only lots bought until then can be "
+        "sold).",
     )
-    total_cost = fields.Float(compute="_compute_preview", string="Total Cost")
-    proceeds = fields.Float(compute="_compute_preview", string="Proceeds")
+    total_cost = fields.Float(compute="_compute_preview")
+    proceeds = fields.Float(compute="_compute_preview")
     fifo_cost = fields.Float(compute="_compute_preview", string="FIFO Cost")
-    estimated_profit = fields.Float(compute="_compute_preview", string="Estimated Result")
+    estimated_profit = fields.Float(
+        compute="_compute_preview", string="Estimated Result"
+    )
     preview_error = fields.Char(compute="_compute_preview")
 
     def _position(self):
@@ -49,16 +54,21 @@ class OperationWizard(models.TransientModel):
 
     @api.depends("operation_type")
     def _compute_allowed_company_ids(self) -> None:
-        Asset = self.env["investing.company"]
         held = self.env["investing.portfolio"].search([("shares", ">", 0)]).company_id
+        # Any asset can be bought. Searched once, not inside the loop.
+        every = self.env["investing.company"].search([])  # pylint: disable=no-search-all
         for wizard in self:
-            wizard.allowed_company_ids = held if wizard.operation_type == "sell" else Asset.search([])
+            wizard.allowed_company_ids = (
+                held if wizard.operation_type == "sell" else every
+            )
 
     @api.depends("operation_type", "company_id", "date")
     def _compute_available_shares(self) -> None:
         for wizard in self:
             position = wizard._position() if wizard.company_id and wizard.date else None
-            wizard.available_shares = position._held_on(wizard.date) if position else 0.0
+            wizard.available_shares = (
+                position._held_on(wizard.date) if position else 0.0
+            )
 
     @api.depends("operation_type", "company_id", "date", "shares", "price", "fee")
     def _compute_preview(self) -> None:
@@ -67,7 +77,11 @@ class OperationWizard(models.TransientModel):
             wizard.proceeds = wizard.shares * wizard.price - wizard.fee
             wizard.fifo_cost = wizard.estimated_profit = 0.0
             wizard.preview_error = False
-            if wizard.operation_type != "sell" or not wizard.company_id or not wizard.shares:
+            if (
+                wizard.operation_type != "sell"
+                or not wizard.company_id
+                or not wizard.shares
+            ):
                 continue
             position = wizard._position()
             if not position:
@@ -98,7 +112,9 @@ class OperationWizard(models.TransientModel):
             raise UserError(self.env._("The number of shares must be positive."))
         if self.fee < 0:
             raise UserError(self.env._("The fee cannot be negative."))
-        if self.operation_type == "buy" and float_is_zero(self.price, precision_digits=8):
+        if self.operation_type == "buy" and float_is_zero(
+            self.price, precision_digits=8
+        ):
             raise UserError(self.env._("The purchase price must be positive."))
         if self.price < 0:
             raise UserError(self.env._("The price cannot be negative."))
@@ -108,8 +124,9 @@ class OperationWizard(models.TransientModel):
         self._check_values()
         Portfolio = self.env["investing.portfolio"]
         if self.operation_type == "buy":
-            Portfolio._register_buy(self.company_id, self.date, self.shares, self.price,
-                                    fee=self.fee)
+            Portfolio._register_buy(
+                self.company_id, self.date, self.shares, self.price, fee=self.fee
+            )
         else:
             position = self._position()
             if not position:

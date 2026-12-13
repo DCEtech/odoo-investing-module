@@ -52,7 +52,11 @@ class YFinanceService:
         """Daily history: since ``start`` (a date) when given, else for ``period``."""
         try:
             ticker_api = self._client().Ticker(ticker)
-            hist = ticker_api.history(start=start) if start else ticker_api.history(period=period)
+            hist = (
+                ticker_api.history(start=start)
+                if start
+                else ticker_api.history(period=period)
+            )
             if hist.empty:
                 raise ValueError(f"No history found for ticker: {ticker}")
             return hist
