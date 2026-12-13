@@ -1,0 +1,29 @@
+<odoo noupdate="1">
+    <record id="ir_cron_sync_investing_companies" model="ir.cron">
+        <field name="name">Investing: Sync Company Prices</field>
+        <field name="model_id" ref="model_investing_company" />
+        <field name="state">code</field>
+        <field name="code">model.action_sync_all_companies()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active">True</field>
+    </record>
+    <record id="ir_cron_resolve_tickers" model="ir.cron">
+        <field name="name">Investing: Resolve Tickers and Sync New Assets</field>
+        <field name="model_id" ref="model_investing_company" />
+        <field name="state">code</field>
+        <field name="code">model._cron_resolve_pending_tickers()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">hours</field>
+        <field name="active">True</field>
+    </record>
+    <record id="ir_cron_refresh_prices" model="ir.cron">
+        <field name="name">Investing: Refresh Prices</field>
+        <field name="model_id" ref="model_investing_company" />
+        <field name="state">code</field>
+        <field name="code">model._cron_refresh_prices()</field>
+        <field name="interval_number">15</field>
+        <field name="interval_type">minutes</field>
+        <field name="active">True</field>
+    </record>
+</odoo>
