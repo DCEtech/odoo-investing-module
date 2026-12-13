@@ -136,7 +136,9 @@ class TestOperationWizard(InvestingCase):
         # Summing buys and sells together is meaningless.
         self.assertFalse(fields["shares"].get("aggregator"))
         self.assertEqual(fields["remaining_shares"].get("aggregator"), "sum")
-        arch = etree.fromstring(self.env.ref("investing.buy_sell_history_tree").arch)
+        arch = etree.fromstring(
+            self.env.ref("investing.investing_buy_sell_history_view_list").arch
+        )
         # Group totals only read the digits attribute, not options.digits.
         node = arch.xpath("//field[@name='remaining_shares']")[0]
         self.assertEqual(node.get("digits"), "[16, 8]")

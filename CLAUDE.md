@@ -122,9 +122,10 @@ tests/                 test_tax_engine, test_fifo, test_tax_year
 
 ## 4. Hoja de ruta acordada
 
-1. **Estructura OCA** (hecha en 19.0.1.9.1, salvo renombrar XML IDs a
-   `<model>_view_form|list|search` / `<model>_action`, pendiente con migración):
-   plantilla `copier` v1.49, módulo en `investing/`, `readme/`, `wizards/`, pre-commit.
+1. **Estructura OCA** (hecha en 19.0.1.9.1 y 19.0.1.10.0): plantilla `copier` v1.49,
+   módulo en `investing/`, `readme/`, `wizards/`, pre-commit y XML IDs
+   `<modelo>_view_list|form|search`, `<modelo>_action`, `<modelo>_menu`. Al renombrar un
+   XML ID existente, pre-migración en `ir_model_data` (ver `migrations/19.0.1.10.0`).
 2. **Motor FIFO recalculable**: `investing.transaction` + `investing.fifo.match`
    (venta↔compra, cantidad, coste EUR, valor transmisión EUR). Posición calculada, no
    editable. Titular + multi-compañía + record rules.

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <odoo>
-    <record id="view_operation_wizard_form" model="ir.ui.view">
+    <record id="investing_operation_wizard_view_form" model="ir.ui.view">
         <field name="name">investing.operation.wizard.form</field>
         <field name="model">investing.operation.wizard</field>
         <field name="arch" type="xml">
@@ -86,7 +86,7 @@
         </field>
     </record>
 
-    <record id="action_operation_wizard" model="ir.actions.act_window">
+    <record id="investing_operation_wizard_action" model="ir.actions.act_window">
         <field name="name">New Operation</field>
         <field name="res_model">investing.operation.wizard</field>
         <field name="view_mode">form</field>
