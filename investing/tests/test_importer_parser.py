@@ -6,6 +6,9 @@ from ..services.importers import ImportFormatError, get_parser
 from ..services.importers.base import parse_number
 
 FIXTURE = Path(__file__).parent / "fixtures" / "trade_republic_synthetic.csv"
+# Corrected dividend (original, reversal, corrected), a reversal whose
+# original is not in the file and a booking of a Junior account.
+CORRECTIONS = FIXTURE.with_name("trade_republic_corrections.csv")
 
 
 @tagged("post_install", "-at_install")
@@ -17,6 +20,7 @@ class TestTradeRepublicParser(BaseCase):
         cls.ops = {op.external_id: op for op in cls.result.operations}
 
     def test_savings_plan_buy(self):
+        # Real exports type it TRADING/BUY: only the description tells it.
         op = self.ops["tx-0002"]
         self.assertEqual(op.op_type, "buy")
         self.assertTrue(op.savings_plan)
@@ -39,6 +43,32 @@ class TestTradeRepublicParser(BaseCase):
 
     def test_unsupported_rows_are_reported_not_dropped(self):
         self.assertEqual(self.ops["tx-0006"].op_type, "unsupported")  # split
+
+    def _corrections(self):
+        result = get_parser("trade_republic").parse(CORRECTIONS.read_bytes())
+        return {op.external_id: op for op in result.operations}
+
+    def test_reversed_dividend_cancels_the_original(self):
+        # Original, its reversal and the corrected dividend: only the last counts.
+        ops = self._corrections()
+        self.assertEqual(ops["tx-0009"].op_type, "unsupported")
+        self.assertIn("cancelled by a later correction", ops["tx-0009"].message)
+        self.assertEqual(ops["tx-0010"].op_type, "unsupported")
+        self.assertIn("Reversal of a dividend", ops["tx-0010"].message)
+        corrected = ops["tx-0011"]
+        self.assertEqual(corrected.op_type, "dividend")
+        self.assertAlmostEqual(corrected.amount, 30.0)
+        self.assertAlmostEqual(corrected.tax, 4.5)
+
+    def test_reversal_without_original_needs_review(self):
+        op = self._corrections()["tx-0012"]
+        self.assertEqual(op.op_type, "unsupported")
+        self.assertEqual(op.message, "Negative dividend (reversal): review manually.")
+
+    def test_other_account_is_not_imported(self):
+        op = self._corrections()["tx-0013"]
+        self.assertEqual(op.op_type, "unsupported")
+        self.assertIn("another Trade Republic account", op.message)
 
     def test_crypto_by_symbol(self):
         op = self.ops["tx-0007"]

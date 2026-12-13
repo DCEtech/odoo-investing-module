@@ -3,7 +3,7 @@
 {
     "name": "Investing",
     "summary": "Investment portfolio with FIFO and Spanish tax estimate",
-    "version": "19.0.1.10.0",
+    "version": "19.0.1.10.1",
     "category": "Finance",
     "website": "https://github.com/remontialabs/odoo-investing",
     "author": "RemontiaLabs",

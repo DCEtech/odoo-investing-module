@@ -188,6 +188,12 @@ msgstr ""
 #. module: investing
 #. odoo-python
 #: code:addons/investing/models/import_batch.py:0
+msgid "Booking of another Trade Republic account (e.g. Junior): not imported."
+msgstr ""
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/models/import_batch.py:0
 msgid "Booking type not supported yet (corporate action, interest...)."
 msgstr ""
 
@@ -572,6 +578,14 @@ msgstr ""
 #: model:ir.model.fields,field_description:investing.field_investing_import_batch_line__dividend_id
 #: model:ir.model.fields.selection,name:investing.selection__investing_import_batch_line__op_type__dividend
 msgid "Dividend"
+msgstr ""
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/models/import_batch.py:0
+msgid ""
+"Dividend cancelled by a later correction in the same file: not imported. If "
+"it was imported before, delete it."
 msgstr ""
 
 #. module: investing
@@ -1413,6 +1427,12 @@ msgstr ""
 #. module: investing
 #: model_terms:ir.ui.view,arch_db:investing.investing_tax_year_view_form
 msgid "Result"
+msgstr ""
+
+#. module: investing
+#. odoo-python
+#: code:addons/investing/models/import_batch.py:0
+msgid "Reversal of a dividend in the same file: not imported."
 msgstr ""
 
 #. module: investing
